@@ -28,7 +28,7 @@ using Point = System.Windows.Point;
 using Size = System.Windows.Size;
 using Forms = System.Windows.Forms;
 
-internal static class Program
+internal static partial class Program
 {
     [STAThread]
     private static int Main(string[] args)
@@ -36,6 +36,9 @@ internal static class Program
         if (args.Length == 2 && args[0] == "--render-preview") return RenderPreview(args[1]);
         if (args.Length == 2 && args[0] == "--render-press-assets") return RenderPressAssets(args[1]);
         if (args.Length == 2 && args[0] == "--render-scrollbars") return RenderScrollbarPreview(args[1]);
+        if (args.Length == 2 && args[0] == "--render-tabs") return RenderTabs(args[1]);
+        if (args.Length == 2 && args[0] == "--check-saved-tabs") return CheckSavedTabWindows(args[1]);
+        if (args.SequenceEqual(new[] { "--test-tab-input" })) return NativeTabInput();
         var tests = new (string Name, Action Run)[]
         {
             ("All eight resize handles move the requested edges", ResizeEveryEdge),
@@ -64,7 +67,10 @@ internal static class Program
             ("Shortcut settings persist and old settings retain usable defaults", PersistHotkeys),
             ("Shortcut validation keeps settings open without saving a failed draft", RejectHotkeyDraft),
             ("Language selection resolves regional variants and canonical codes", ResolveLanguages),
-            ("Window names, compact layout, editor feedback, scrolling, settings layout, pin preference, and native stacking", WindowCollapseRestore)
+            ("Window names, compact layout, editor feedback, scrolling, settings layout, pin preference, and native stacking", WindowCollapseRestore),
+            ("Native tab menus merge and detach windows while retaining editors, undo, pinning and bounds", TabWindowActions),
+            ("Tab order, selection, hidden notes, legacy notes and independent windows survive reload", SavedTabWorkspace),
+            ("Narrow windows reveal the selected tab and pending text imports stay with their original editor", TabOverflowAndImport)
         };
 
         var failures = 0;
@@ -495,7 +501,7 @@ internal static class Program
         Equal("项目提醒", viewModel.Title);
         Equal("稍后再改", renameDialog.NoteTitle);
         var chrome = (Border)window.Content;
-        var toolbar = (WrapPanel)window.FindName("EditorToolbar");
+        var toolbar = (WrapPanel)window.DocumentView.FindName("EditorToolbar");
         foreach (var width in new[] { NoteModel.MinWidth, NoteModel.DefaultWidth, 900 })
         {
             chrome.Measure(new Size(width, 300));
@@ -574,7 +580,7 @@ internal static class Program
         try
         {
             Layout(note, 540, 420);
-            var editor = (RichTextBox)note.FindName("Editor");
+            var editor = (RichTextBox)note.DocumentView.FindName("Editor");
             var viewer = Descendants<ScrollViewer>(editor).First();
             Assert(viewer.ScrollableHeight > 0, "Long notes cannot scroll.");
             editor.SelectAll();
@@ -743,7 +749,7 @@ internal static class Program
             Equal(WindowState.Normal, windows[first.Id].WindowState);
             var store = new NoteStorageService(app.DataDirectory);
             var current = windows[first.Id];
-            var editor = (RichTextBox)current.FindName("Editor");
+            var editor = (RichTextBox)current.DocumentView.FindName("Editor");
             var header = (Border)current.FindName("NoteHeader");
             var icon = (Border)current.FindName("CollapsedIconContent");
             var toggle = (ToggleButton)current.FindName("PinToggle");
@@ -884,26 +890,26 @@ internal static class Program
 
     private static void VerifyEditorFeedback(NoteWindow window)
     {
-        var editor = (RichTextBox)window.FindName("Editor");
-        var hint = (TextBlock)window.FindName("EmptyNoteHint");
+        var editor = (RichTextBox)window.DocumentView.FindName("Editor");
+        var hint = (TextBlock)window.DocumentView.FindName("EmptyNoteHint");
         Equal(Visibility.Visible, hint.Visibility);
         var run = new Run("Regression sample") { FontWeight = FontWeights.Bold };
         editor.Document.Blocks.Clear();
         editor.Document.Blocks.Add(new Paragraph(run));
         editor.Selection.Select(run.ContentStart, run.ContentEnd);
-        Invoke(window, "UpdateEditorFeedback");
+        window.DocumentView.UpdateEditorFeedback();
         Equal(Visibility.Collapsed, hint.Visibility);
-        var bold = Descendants<Button>((WrapPanel)window.FindName("EditorToolbar")).Single(button => Equals(button.Tag, "Bold"));
+        var bold = Descendants<Button>((WrapPanel)window.DocumentView.FindName("EditorToolbar")).Single(button => Equals(button.Tag, "Bold"));
         Assert(Selector.GetIsSelected(bold), "Bold text does not show an active formatting state.");
         editor.Selection.ClearAllProperties();
-        Invoke(window, "UpdateEditorFeedback");
+        window.DocumentView.UpdateEditorFeedback();
         Assert(!Selector.GetIsSelected(bold), "The bold indicator did not clear.");
         editor.Document.Blocks.Clear();
         editor.Document.Blocks.Add(new Paragraph(new InlineUIContainer(new System.Windows.Controls.Image())));
-        Invoke(window, "UpdateEditorFeedback");
+        window.DocumentView.UpdateEditorFeedback();
         Equal(Visibility.Collapsed, hint.Visibility);
         editor.Document.Blocks.Clear();
-        Invoke(window, "UpdateEditorFeedback");
+        window.DocumentView.UpdateEditorFeedback();
         Equal(Visibility.Visible, hint.Visibility);
     }
 
@@ -1169,7 +1175,7 @@ internal static class Program
             root.Measure(new Size(width, 400));
             root.Arrange(new Rect(0, 0, width, 400));
             root.UpdateLayout();
-            Invoke(window, "UpdateEditorFeedback");
+            window.DocumentView.UpdateEditorFeedback();
             var bitmap = new RenderTargetBitmap(width, 400, 96, 96, PixelFormats.Pbgra32);
             bitmap.Render(root);
             var encoder = new PngBitmapEncoder();
@@ -1272,7 +1278,7 @@ internal static class Program
     {
         public string DataDirectory { get; }
         public RegressionApp() : this(Path.Combine(Path.GetTempPath(), "DeskStickyNotes.Tests", Guid.NewGuid().ToString("N"))) { }
-        private RegressionApp(string directory) : base(new NoteStorageService(directory))
+        public RegressionApp(string directory) : base(new NoteStorageService(directory))
         {
             DataDirectory = directory;
             ShutdownMode = ShutdownMode.OnExplicitShutdown;

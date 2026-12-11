@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace DeskStickyNotes.Models;
 
 public sealed class NoteModel
@@ -19,6 +21,15 @@ public sealed class NoteModel
     public Guid Id { get; set; } = Guid.NewGuid();
 
     public string Title { get; set; } = "";
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Guid? TabGroupId { get; set; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int TabIndex { get; set; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool IsSelectedTab { get; set; }
 
     public static string NormalizeTitle(string? title)
     {

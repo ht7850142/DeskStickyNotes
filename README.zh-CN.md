@@ -14,9 +14,17 @@ English: [README.md](README.md)
 
 [下载 0.7.1](https://github.com/ht7850142/DeskStickyNotes/releases/tag/v0.7.1) · [完整更新记录](CHANGELOG.md)
 
+### 0.8.0 预览版 · 把便签放在一起
+
+在标题栏点击颜色圆点左侧的 **页签** 按钮，选 **移到其他便签窗口**，再选目标便签。也可以直接把这个按钮拖到另一张便签上。合并后点击页签查看正文，拖动页签可调整顺序。把页签拖出窗口，或选 **拆到独立窗口**，就能把两张便签并排查看。
+
+在便签里按 `Ctrl+T` 新建同窗口的页签，用 `Ctrl+Tab` 和 `Ctrl+Shift+Tab` 前后切换。标题栏左侧的 **＋** 仍可新建独立便签。重新打开软件会恢复分组、顺序和正在查看的页签。
+
+![同一窗口中打开本周计划、会议记录和阅读清单三张便签](docs/images/note-tabs.png)
+
 ## AI 辅助开发
 
-本项目使用 AI 辅助完成实现、UI 迭代、文档和打包。[开发提示词](docs/开发提示词.md)随版本维护，说明当前 0.7.1 的产品行为、交互和工程要求，并非原始对话的逐字记录；历史修订保留在 Git 中。
+本项目使用 AI 辅助完成实现、UI 迭代、文档和打包。开发规格随版本维护，记录产品行为、交互和工程要求。[开发提示词](docs/开发提示词.md)
 
 ## 项目定位
 
@@ -123,7 +131,7 @@ Windows 11 自带 Sticky Notes 更像普通应用窗口。DeskStickyNotes 的定
 
 以下图片使用 0.7.1 编译后的真实控件与示例便签渲染，不包含私人便签数据。
 
-需要对外介绍软件时，可使用 [0.6.0 发布素材](assets/banners/desksticky-0.6.0/README.md)，内含中英文发布图、原始界面图和可编辑源文件。[发布指南](docs/PUBLISHING.md)整理了渠道优先级、核实依据及可直接修改使用的中英文稿件。
+发布截图和各平台的更新入口见[发布指南](docs/PUBLISHING.md)。
 
 ### 便签、设置和托盘
 
@@ -183,15 +191,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\package.ps1
 powershell -ExecutionPolicy Bypass -File .\scripts\package.ps1 -AllInstallers
 ```
 
-当前输出：
-
-```text
-artifacts\installer\DeskStickyNotes-portable-0.7.1-win-x64-fd.zip
-artifacts\installer\DeskStickyNotes-portable-0.7.1-win-x64-runtime.zip
-artifacts\installer\DeskStickyNotesSetup-0.7.1-fd.exe
-artifacts\installer\DeskStickyNotesSetup-0.7.1-runtime.exe
-artifacts\installer\DeskStickyNotes-0.7.1-SHA256SUMS.txt
-```
+脚本将两个安装包、两个绿色版 ZIP 和一份 SHA-256 校验清单写入 `artifacts/installer/`，文件名包含构建版本号。
 
 生成内置运行时的安装包时，打包脚本会自动下载并校验缺失的运行时安装器：
 

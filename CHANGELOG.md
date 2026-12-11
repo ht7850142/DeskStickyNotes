@@ -6,6 +6,9 @@ The project follows practical semantic versioning while it is pre-1.0. Breaking 
 
 ## [Unreleased]
 
+- Group existing notes in one window with browser-style tabs. Drag a tab to reorder it, move it to another note, or drop it outside to open a separate window. The Tabs menu offers the same window actions.
+- Use Ctrl+T to add a tab and Ctrl+Tab or Ctrl+Shift+Tab to switch. Each note keeps its editor, colour and pin preference. Groups, tab order and the selected note are restored on startup.
+
 ## [0.7.1] - 2026-11-27
 
 - Open the project's GitHub repository from **Settings → About**. The address stays visible beside the app version as you scroll through settings.

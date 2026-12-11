@@ -1,5 +1,6 @@
 using System.Windows.Input;
 using DeskStickyNotes.Models;
+using DeskStickyNotes.Services;
 
 namespace DeskStickyNotes.ViewModels;
 
@@ -40,6 +41,33 @@ public sealed class NoteViewModel : ObservableObject
 
     public Guid Id => _model.Id;
 
+    internal int NoteNumber { get; set; }
+
+    public string TabLabel
+    {
+        get
+        {
+            if (Title.Length > 0) return Title;
+            var text = TextContent.AsSpan().TrimStart();
+            var end = text.IndexOfAny('\r', '\n');
+            if (end >= 0) text = text[..end];
+            if (!text.IsEmpty)
+                return NoteModel.NormalizeTitle(text[..Math.Min(text.Length, NoteModel.MaximumTitleLength + 1)].ToString());
+            var fallback = LocalizationService.Get("NoteTitle");
+            return NoteNumber > 0 ? $"{fallback} {NoteNumber}" : fallback;
+        }
+    }
+
+    internal void RefreshTabLabel() => OnPropertyChanged(nameof(TabLabel));
+
+    internal void CopyWindowBoundsFrom(NoteViewModel other)
+    {
+        X = other.X;
+        Y = other.Y;
+        Width = other.Width;
+        Height = other.Height;
+    }
+
     public string Title
     {
         get => _model.Title;
@@ -50,6 +78,7 @@ public sealed class NoteViewModel : ObservableObject
             _model.Title = normalized;
             Touch();
             OnPropertyChanged();
+            RefreshTabLabel();
         }
     }
 
@@ -68,6 +97,7 @@ public sealed class NoteViewModel : ObservableObject
             _model.TextContent = value;
             Touch();
             OnPropertyChanged();
+            if (Title.Length == 0) RefreshTabLabel();
         }
     }
 
@@ -124,12 +154,14 @@ public sealed class NoteViewModel : ObservableObject
 
     public void UpdateContent(string plainText, string richContent)
     {
+        var labelMayChange = Title.Length == 0 && plainText != _model.TextContent;
         _model.TextContent = plainText;
         _model.RichContent = richContent;
         Touch();
         OnPropertyChanged(nameof(TextContent));
         OnPropertyChanged(nameof(RichContent));
         OnPropertyChanged(nameof(HasContent));
+        if (labelMayChange) RefreshTabLabel();
     }
 
     public double X

@@ -171,4 +171,10 @@
     <sys:String x:Key="EditSelectAll">Select all</sys:String>
     <sys:String x:Key="HotkeyDuplicate">Choose a different shortcut for each action.</sys:String>
     <sys:String x:Key="HotkeyUnavailable">{0} is unavailable or used by another app. Choose another combination in Settings.</sys:String>
+    <sys:String x:Key="TabMenu">Tabs</sys:String>
+    <sys:String x:Key="TabMenuHint">Tabs · Click to manage, or drag onto another note to group them</sys:String>
+    <sys:String x:Key="NewTab">New tab</sys:String>
+    <sys:String x:Key="SwitchTab">Switch tab</sys:String>
+    <sys:String x:Key="MoveTabTo">Move tab to window</sys:String>
+    <sys:String x:Key="DetachTab">Move tab to its own window</sys:String>
 </ResourceDictionary>

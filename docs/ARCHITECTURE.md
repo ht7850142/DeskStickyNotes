@@ -54,12 +54,16 @@ src/DeskStickyNotes/ViewModels/
 
 src/DeskStickyNotes/Views/
   NoteWindow.xaml
+  NoteWindow.Tabs.cs
+  NoteEditorView.xaml
   SettingsWindow.xaml
   HyperlinkWindow.xaml
   TextClipPreviewWindow.xaml
 ```
 
 The view models expose note and settings state. Views handle WPF-specific UI behavior such as rich text editing, window dragging, tray-window interactions, and popup placement.
+
+`App.Tabs.cs` maps each member of a tab group to one native note window. Each open note retains its own rich-text editor when moved between windows, so selection, undo and pending file imports stay with the note. The notes file records the group ID, tab order and selected tab alongside the existing per-note fields. A note without a group opens in its own window.
 
 ## Services
 

@@ -165,4 +165,10 @@
     <sys:String x:Key="EditSelectAll">Seleccionar todo</sys:String>
     <sys:String x:Key="HotkeyDuplicate">Elige un atajo distinto para cada acción.</sys:String>
     <sys:String x:Key="HotkeyUnavailable">{0} no está disponible o lo usa otra aplicación. Elige otra combinación en Configuración.</sys:String>
+    <sys:String x:Key="TabMenu">Pestañas</sys:String>
+    <sys:String x:Key="TabMenuHint">Haz clic para gestionar las pestañas o arrastra a otra nota para agruparlas</sys:String>
+    <sys:String x:Key="NewTab">Nueva pestaña</sys:String>
+    <sys:String x:Key="SwitchTab">Cambiar de pestaña</sys:String>
+    <sys:String x:Key="MoveTabTo">Mover a otra ventana</sys:String>
+    <sys:String x:Key="DetachTab">Separar en una ventana propia</sys:String>
 </ResourceDictionary>

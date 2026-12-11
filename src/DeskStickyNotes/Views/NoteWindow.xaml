@@ -4,10 +4,6 @@
         xmlns:models="clr-namespace:DeskStickyNotes.Models"
         Title="{DynamicResource AppName}"
         Icon="/Assets/AppIcon.ico"
-        Width="{Binding Width, Mode=OneWay}"
-        Height="{Binding Height, Mode=OneWay}"
-        Left="{Binding X, Mode=OneWay}"
-        Top="{Binding Y, Mode=OneWay}"
         MinWidth="{x:Static models:NoteModel.MinWidth}"
         MinHeight="{x:Static models:NoteModel.MinHeight}"
         WindowStyle="None"
@@ -17,25 +13,11 @@
         UseLayoutRounding="True"
         ShowInTaskbar="False"
         Background="Transparent"
+        AllowDrop="True"
+        PreviewDragOver="Window_TabDragOver" PreviewDragLeave="Window_TabDragLeave" PreviewDrop="Window_TabDrop"
+        PreviewMouseMove="NoteTabs_MouseMove" PreviewMouseLeftButtonUp="Window_TabMouseUp"
         PreviewKeyDown="Window_PreviewKeyDown">
     <Window.Resources>
-        <Style x:Key="ToolGroupDivider" TargetType="Border">
-            <Setter Property="Width" Value="1" />
-            <Setter Property="Height" Value="14" />
-            <Setter Property="Margin" Value="2,0,1,0" />
-            <Setter Property="Background" Value="#32454C45" />
-            <Setter Property="IsHitTestVisible" Value="False" />
-        </Style>
-        <Style x:Key="ListToolGlyph" TargetType="Path">
-            <Setter Property="Width" Value="15" />
-            <Setter Property="Height" Value="14" />
-            <Setter Property="Stretch" Value="Uniform" />
-            <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-            <Setter Property="StrokeThickness" Value="1.5" />
-            <Setter Property="StrokeStartLineCap" Value="Round" />
-            <Setter Property="StrokeEndLineCap" Value="Round" />
-            <Setter Property="StrokeLineJoin" Value="Round" />
-        </Style>
         <Style x:Key="WindowResizeThumbStyle" TargetType="Thumb">
             <Setter Property="Focusable" Value="False" />
             <Setter Property="ToolTip" Value="{DynamicResource TipResizeNote}" />
@@ -49,6 +31,54 @@
             <EventSetter Event="DragStarted" Handler="WindowResizeThumb_DragStarted" />
             <EventSetter Event="DragDelta" Handler="WindowResizeThumb_DragDelta" />
             <EventSetter Event="DragCompleted" Handler="WindowResizeThumb_DragCompleted" />
+        </Style>
+        <Style x:Key="NoteTabStyle" TargetType="TabItem">
+            <EventSetter Event="Loaded" Handler="TabItem_Loaded" />
+            <Setter Property="MaxWidth" Value="148" />
+            <Setter Property="MinWidth" Value="56" />
+            <Setter Property="ToolTip" Value="{Binding TabLabel}" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding TabLabel}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="TabFace" Background="Transparent" CornerRadius="5,5,0,0"
+                                Margin="1,0" BorderThickness="1" BorderBrush="Transparent">
+                            <Grid>
+                                <DockPanel Margin="8,0" VerticalAlignment="Center">
+                                    <Ellipse DockPanel.Dock="Left" Width="8" Height="8" Margin="0,0,6,0"
+                                             Fill="{Binding SwatchHex}" Stroke="#6055503F" StrokeThickness="1" />
+                                    <TextBlock x:Name="TabText" Text="{Binding TabLabel}" TextTrimming="CharacterEllipsis"
+                                               FontSize="12" Foreground="{StaticResource NoteControlBrush}" />
+                                </DockPanel>
+                                <Border x:Name="SelectionMark" Height="2" VerticalAlignment="Bottom"
+                                        Background="Transparent" Margin="5,0" />
+                                <Border x:Name="InsertionMark" Width="2" Visibility="Collapsed" Background="{StaticResource NotePinnedBrush}" />
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TabFace" Property="Background" Value="#64FFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="TabFace" Property="Background" Value="#E7FFFFFF" />
+                                <Setter TargetName="SelectionMark" Property="Background" Value="{StaticResource NotePinnedBrush}" />
+                                <Setter TargetName="TabText" Property="FontWeight" Value="SemiBold" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="TabFace" Property="BorderBrush" Value="{StaticResource NoteFocusBrush}" />
+                            </Trigger>
+                            <Trigger Property="Tag" Value="Before">
+                                <Setter TargetName="InsertionMark" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="InsertionMark" Property="HorizontalAlignment" Value="Left" />
+                            </Trigger>
+                            <Trigger Property="Tag" Value="After">
+                                <Setter TargetName="InsertionMark" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="InsertionMark" Property="HorizontalAlignment" Value="Right" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
     </Window.Resources>
     <Border x:Name="WindowChrome"
@@ -101,6 +131,14 @@
                     <StackPanel DockPanel.Dock="Right"
                                 Orientation="Horizontal"
                                 VerticalAlignment="Center">
+                        <Button x:Name="TabMenuButton" ToolTip="{DynamicResource TabMenuHint}"
+                                AutomationProperties.Name="{DynamicResource TabMenu}"
+                                PreviewMouseLeftButtonDown="NoteTabs_PreviewMouseDown"
+                                Style="{StaticResource IconButtonStyle}" Click="TabMenuButton_Click">
+                            <Path Width="15" Height="14" Stretch="Uniform" Fill="Transparent"
+                                  Stroke="{StaticResource NoteControlBrush}" StrokeThickness="1.4" StrokeLineJoin="Round"
+                                  Data="M5,2H16V11 M2,5H13V14H2Z M2,8H13" />
+                        </Button>
                         <Button ToolTip="{DynamicResource TipChangeColor}"
                                 Style="{StaticResource IconButtonStyle}"
                                 Click="ColorButton_Click">
@@ -155,226 +193,34 @@
                 </DockPanel>
             </Border>
 
-            <Border Grid.Row="1"
-                    MinHeight="38"
-                    Background="#38FFFFFF"
-                    BorderBrush="#14000000" BorderThickness="0,0,0,1">
-                <DockPanel Margin="10,4,10,4">
-                    <WrapPanel x:Name="EditorToolbar"
-                                Orientation="Horizontal"
-                                VerticalAlignment="Center"
-                                KeyboardNavigation.TabNavigation="Continue">
-                        <StackPanel Orientation="Horizontal">
-                            <Button Content="B"
-                                    ToolTip="{DynamicResource TipBold}"
-                                    Style="{StaticResource EditorToolButtonStyle}"
-                                    Click="EditorToolButton_Click"
-                                    Tag="Bold" />
-                            <Button Content="I"
-                                    FontStyle="Italic"
-                                    ToolTip="{DynamicResource TipItalic}"
-                                    Style="{StaticResource EditorToolButtonStyle}"
-                                    Click="EditorToolButton_Click"
-                                    Tag="Italic" />
-                            <Button ToolTip="{DynamicResource TipUnderline}"
-                                    Style="{StaticResource EditorToolButtonStyle}"
-                                    Click="EditorToolButton_Click"
-                                    Tag="Underline">
-                                <TextBlock Text="U" TextDecorations="Underline" />
-                            </Button>
-                            <Button ToolTip="{DynamicResource TipStrikethrough}"
-                                    Style="{StaticResource EditorToolButtonStyle}"
-                                    Click="EditorToolButton_Click"
-                                    Tag="Strike">
-                                <TextBlock Text="S" TextDecorations="Strikethrough" />
-                            </Button>
-                            <Border Style="{StaticResource ToolGroupDivider}" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal">
-                            <Button
-                                    ToolTip="{DynamicResource TipBulletList}"
-                                    Style="{StaticResource EditorToolButtonStyle}"
-                                    Click="EditorToolButton_Click"
-                                    Tag="Bullet">
-                                <Path Style="{StaticResource ListToolGlyph}" Data="M2,4 H3 M6,4 H16 M2,8 H3 M6,8 H16 M2,12 H3 M6,12 H16" />
-                            </Button>
-                            <Button
-                                    ToolTip="{DynamicResource TipNumberList}"
-                                    Style="{StaticResource EditorToolButtonStyle}"
-                                    Click="EditorToolButton_Click"
-                                    Tag="Number">
-                                <Path Style="{StaticResource ListToolGlyph}" Data="M1,3 L3,2 V6 M1,6 H4 M1,10 Q4,8 4,11 L1,14 H4 M7,4 H16 M7,11 H16" />
-                            </Button>
-                            <Button
-                                    ToolTip="{DynamicResource TipTodo}"
-                                    Style="{StaticResource EditorToolButtonStyle}"
-                                    Click="EditorToolButton_Click"
-                                    Tag="Todo">
-                                <Path Style="{StaticResource ListToolGlyph}" Data="M2,8 L5,11 L11,4 M13,6 H16 V15 H2 V12" />
-                            </Button>
-                            <Border Style="{StaticResource ToolGroupDivider}" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal">
-                            <Button ToolTip="{DynamicResource TipHyperlink}"
-                                    Style="{StaticResource EditorToolButtonStyle}"
-                                    Click="HyperlinkButton_Click">
-                                <Path Width="15" Height="15" Stretch="Uniform" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M7,10L11,6 M6,7L4,9C1,12 5,16 8,13L10,11 M8,5L10,3C13,0 17,4 14,7L12,9" />
-                            </Button>
-                            <Button ToolTip="{DynamicResource TipTextClip}"
-                                    AutomationProperties.Name="{DynamicResource TipTextClip}"
-                                    Focusable="True"
-                                    Style="{StaticResource EditorToolButtonStyle}"
-                                    Click="TextClipButton_Click">
-                                <Viewbox Width="14" Height="14">
-                                    <Path Fill="Transparent"
-                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                          StrokeThickness="1.6"
-                                          StrokeStartLineCap="Round"
-                                          StrokeEndLineCap="Round"
-                                          StrokeLineJoin="Round"
-                                          Data="M4,1H11L15,5V17H4V1ZM11,1V5H15M6.5,9H12.5M6.5,12H12.5M6.5,15H10.5" />
-                                </Viewbox>
-                            </Button>
-                            <Button Content="H"
-                                    ToolTip="{DynamicResource TipHeadingStyle}"
-                                    Style="{StaticResource EditorToolButtonStyle}"
-                                    Click="HeadingButton_Click"
-                                    FontWeight="Bold" />
-                            <Border Style="{StaticResource ToolGroupDivider}" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0">
-                            <Button ToolTip="{DynamicResource TipAlignLeft}"
-                                    Style="{StaticResource EditorToolButtonStyle}"
-                                    Click="EditorToolButton_Click"
-                                    Tag="AlignLeft">
-                                <Grid Width="14" Height="14">
-                                    <Rectangle Width="14" Height="1.6" RadiusX="0.8" RadiusY="0.8" Fill="#344054" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,2,0,0" />
-                                    <Rectangle Width="10" Height="1.6" RadiusX="0.8" RadiusY="0.8" Fill="#344054" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,6,0,0" />
-                                    <Rectangle Width="13" Height="1.6" RadiusX="0.8" RadiusY="0.8" Fill="#344054" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,10,0,0" />
-                                </Grid>
-                            </Button>
-                            <Button ToolTip="{DynamicResource TipAlignCenter}"
-                                    Style="{StaticResource EditorToolButtonStyle}"
-                                    Click="EditorToolButton_Click"
-                                    Tag="AlignCenter">
-                                <Grid Width="14" Height="14">
-                                    <Rectangle Width="14" Height="1.6" RadiusX="0.8" RadiusY="0.8" Fill="#344054" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,2,0,0" />
-                                    <Rectangle Width="10" Height="1.6" RadiusX="0.8" RadiusY="0.8" Fill="#344054" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,6,0,0" />
-                                    <Rectangle Width="13" Height="1.6" RadiusX="0.8" RadiusY="0.8" Fill="#344054" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,10,0,0" />
-                                </Grid>
-                            </Button>
-                            <Button ToolTip="{DynamicResource TipAlignRight}"
-                                    Style="{StaticResource EditorToolButtonStyle}"
-                                    Click="EditorToolButton_Click"
-                                    Tag="AlignRight">
-                                <Grid Width="14" Height="14">
-                                    <Rectangle Width="14" Height="1.6" RadiusX="0.8" RadiusY="0.8" Fill="#344054" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,0,0" />
-                                    <Rectangle Width="10" Height="1.6" RadiusX="0.8" RadiusY="0.8" Fill="#344054" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,0,0" />
-                                    <Rectangle Width="13" Height="1.6" RadiusX="0.8" RadiusY="0.8" Fill="#344054" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,0,0" />
-                                </Grid>
-                            </Button>
-                        </StackPanel>
-                    </WrapPanel>
-                </DockPanel>
-            </Border>
-
-            <Grid Grid.Row="2">
-                <RichTextBox x:Name="Editor"
-                             FontSize="{Binding FontSize}"
-                             FontFamily="{DynamicResource UiFontFamily}"
-                             Foreground="{Binding TextForegroundHex}"
-                             CaretBrush="{Binding TextForegroundHex}"
-                             SelectionBrush="#93C5FD"
-                             Background="Transparent"
-                             BorderThickness="0"
-                             Padding="15,12,14,12"
-                             AllowDrop="True"
-                             AcceptsTab="True"
-                             IsDocumentEnabled="True"
-                             VerticalScrollBarVisibility="Auto"
-                             HorizontalScrollBarVisibility="Disabled"
-                             PreviewKeyDown="Editor_PreviewKeyDown"
-                             AutomationProperties.Name="{DynamicResource NoteEditorName}"
-                             SelectionChanged="Editor_SelectionChanged"
-                             TextChanged="Editor_TextChanged">
-                    <RichTextBox.Resources>
-                        <Style TargetType="ScrollBar" BasedOn="{StaticResource QuietScrollBarStyle}">
-                            <Setter Property="Foreground" Value="{Binding TextForegroundHex}" />
-                        </Style>
-                        <Style TargetType="Paragraph">
-                            <Setter Property="Margin" Value="0,0,0,8" />
-                            <Setter Property="LineHeight" Value="22" />
-                        </Style>
-                    </RichTextBox.Resources>
-                </RichTextBox>
-
-                <TextBlock x:Name="EmptyNoteHint" Margin="17,14,30,0"
-                           VerticalAlignment="Top" IsHitTestVisible="False"
-                           Text="{DynamicResource EmptyNoteHint}" TextWrapping="Wrap"
-                           Foreground="{Binding TextForegroundHex}" Opacity="0.72" FontSize="14" />
-
-                <Border x:Name="TextFileDropOverlay"
-                        Margin="8"
-                        Padding="10"
-                        Visibility="Collapsed"
-                        IsHitTestVisible="False"
-                        Background="#F2FFFFFF"
-                        BorderBrush="#7C9DCC"
-                        BorderThickness="1.5"
-                        CornerRadius="9">
-                    <Border.Effect>
-                        <DropShadowEffect BlurRadius="16"
-                                          ShadowDepth="1"
-                                          Direction="270"
-                                          Opacity="0.16"
-                                          Color="#111827" />
-                    </Border.Effect>
-                    <StackPanel HorizontalAlignment="Center"
-                                VerticalAlignment="Center">
-                        <Border Width="32"
-                                Height="32"
-                                HorizontalAlignment="Center"
-                                Background="#E8F0FF"
-                                CornerRadius="12">
-                            <Viewbox Width="18" Height="18">
-                                <Path Fill="Transparent"
-                                      Stroke="#2563EB"
-                                      StrokeThickness="1.7"
-                                      StrokeStartLineCap="Round"
-                                      StrokeEndLineCap="Round"
-                                      StrokeLineJoin="Round"
-                                      Data="M5,2H14L19,7V22H5V2ZM14,2V7H19M8,12H16M8,16H16M8,20H13" />
-                            </Viewbox>
-                        </Border>
-                        <TextBlock Text="{DynamicResource TextClipDropTitle}"
-                                   Margin="0,6,0,0"
-                                   HorizontalAlignment="Center"
-                                   Foreground="{StaticResource TextPrimaryBrush}"
-                                   FontSize="13"
-                                   FontWeight="SemiBold" />
-                        <TextBlock Text="{DynamicResource TextClipDropHint}"
-                                   Margin="0,3,0,0"
-                                   MaxWidth="300"
-                                   HorizontalAlignment="Center"
-                                   TextAlignment="Center"
-                                   TextWrapping="Wrap"
-                                   Foreground="{StaticResource TextSecondaryBrush}"
-                                   FontSize="10" />
-                    </StackPanel>
-                </Border>
-
-                <Path Width="12"
-                      Height="12"
-                      Margin="0,0,5,5"
-                      HorizontalAlignment="Right"
-                      VerticalAlignment="Bottom"
-                      IsHitTestVisible="False"
-                      Fill="{Binding TextForegroundHex}"
-                      Opacity="0.35"
-                      Data="M9,1A1,1 0 1 0 11,1A1,1 0 1 0 9,1 M5,5A1,1 0 1 0 7,5A1,1 0 1 0 5,5 M9,5A1,1 0 1 0 11,5A1,1 0 1 0 9,5 M1,9A1,1 0 1 0 3,9A1,1 0 1 0 1,9 M5,9A1,1 0 1 0 7,9A1,1 0 1 0 5,9 M9,9A1,1 0 1 0 11,9A1,1 0 1 0 9,9" />
-            </Grid>
+            <DockPanel x:Name="TabStrip" Grid.Row="1" Height="31" Visibility="Collapsed"
+                       Background="{Binding HeaderHex}" LastChildFill="True">
+                <Button DockPanel.Dock="Right" ToolTip="{DynamicResource NewTab}" AutomationProperties.Name="{DynamicResource NewTab}"
+                        Style="{StaticResource IconButtonStyle}" Width="28" Margin="2,1,5,2" Click="NewTab_Click">
+                    <Path Width="12" Height="12" Stroke="{StaticResource NoteControlBrush}" StrokeThickness="1.5"
+                          Data="M0,6H12 M6,0V12" />
+                </Button>
+                <TabControl x:Name="NoteTabs" Margin="5,0,0,0" ItemContainerStyle="{StaticResource NoteTabStyle}"
+                            AutomationProperties.Name="{DynamicResource TabMenu}" SelectionChanged="NoteTabs_SelectionChanged"
+                            PreviewMouseLeftButtonDown="NoteTabs_PreviewMouseDown"
+                            PreviewMouseRightButtonDown="NoteTabs_RightClick">
+                    <TabControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></TabControl.ItemsPanel>
+                    <TabControl.Template>
+                        <ControlTemplate TargetType="TabControl">
+                            <ScrollViewer x:Name="TabScroller" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"
+                                          Focusable="False" PreviewMouseWheel="TabScroller_MouseWheel">
+                                <ItemsPresenter />
+                            </ScrollViewer>
+                        </ControlTemplate>
+                    </TabControl.Template>
+                </TabControl>
+            </DockPanel>
+            <ContentControl x:Name="EditorHost" Grid.Row="2" Focusable="False"
+                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
             </Grid>
 
+            <Border x:Name="TabDropCue" IsHitTestVisible="False" Visibility="Collapsed" CornerRadius="8"
+                    BorderBrush="{StaticResource NotePinnedBrush}" BorderThickness="2" />
             <!-- Place hit targets over the painted note, not the transparent shadow margin. -->
             <Grid x:Name="WindowResizeHandles">
                 <Grid.Style>

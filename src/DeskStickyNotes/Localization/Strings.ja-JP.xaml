@@ -165,4 +165,10 @@
     <sys:String x:Key="EditSelectAll">すべて選択</sys:String>
     <sys:String x:Key="HotkeyDuplicate">操作ごとに異なるショートカットを設定してください。</sys:String>
     <sys:String x:Key="HotkeyUnavailable">{0} は使用できないか、ほかのアプリで使用されています。設定で別の組み合わせを選んでください。</sys:String>
+    <sys:String x:Key="TabMenu">タブ</sys:String>
+    <sys:String x:Key="TabMenuHint">クリックしてタブを管理。別の付箋にドラッグしてまとめる</sys:String>
+    <sys:String x:Key="NewTab">新しいタブ</sys:String>
+    <sys:String x:Key="SwitchTab">タブを切り替え</sys:String>
+    <sys:String x:Key="MoveTabTo">別の付箋ウィンドウに移動</sys:String>
+    <sys:String x:Key="DetachTab">独立したウィンドウに移動</sys:String>
 </ResourceDictionary>

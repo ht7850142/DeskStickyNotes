@@ -165,4 +165,10 @@
     <sys:String x:Key="EditSelectAll">Selecionar tudo</sys:String>
     <sys:String x:Key="HotkeyDuplicate">Escolha um atalho diferente para cada ação.</sys:String>
     <sys:String x:Key="HotkeyUnavailable">{0} não está disponível ou está a ser usado por outra aplicação. Escolha outra combinação nas Definições.</sys:String>
+    <sys:String x:Key="TabMenu">Separadores</sys:String>
+    <sys:String x:Key="TabMenuHint">Clique para gerir os separadores ou arraste para outra nota para os agrupar</sys:String>
+    <sys:String x:Key="NewTab">Novo separador</sys:String>
+    <sys:String x:Key="SwitchTab">Mudar de separador</sys:String>
+    <sys:String x:Key="MoveTabTo">Mover para outra janela</sys:String>
+    <sys:String x:Key="DetachTab">Destacar para uma janela própria</sys:String>
 </ResourceDictionary>

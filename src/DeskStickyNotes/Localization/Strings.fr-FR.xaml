@@ -165,4 +165,10 @@
     <sys:String x:Key="EditSelectAll">Tout sélectionner</sys:String>
     <sys:String x:Key="HotkeyDuplicate">Choisissez un raccourci différent pour chaque action.</sys:String>
     <sys:String x:Key="HotkeyUnavailable">{0} est indisponible ou utilisé par une autre application. Choisissez une autre combinaison dans les paramètres.</sys:String>
+    <sys:String x:Key="TabMenu">Onglets</sys:String>
+    <sys:String x:Key="TabMenuHint">Cliquez pour gérer les onglets ou glissez vers une autre note pour les regrouper</sys:String>
+    <sys:String x:Key="NewTab">Nouvel onglet</sys:String>
+    <sys:String x:Key="SwitchTab">Changer d’onglet</sys:String>
+    <sys:String x:Key="MoveTabTo">Déplacer vers une autre fenêtre</sys:String>
+    <sys:String x:Key="DetachTab">Détacher l’onglet</sys:String>
 </ResourceDictionary>

@@ -14,9 +14,17 @@ Keep a reminder in view, pin an important note, or jump between notes from the k
 
 [Download 0.7.1](https://github.com/ht7850142/DeskStickyNotes/releases/tag/v0.7.1) · [Changelog](CHANGELOG.md)
 
+### 0.8.0 preview · Group notes in tabs
+
+Click **Tabs** beside the color button, choose **Move tab to window**, then pick another note. You can also drag the Tabs button onto another note. Click a tab to read it, drag it along the strip to reorder it, or drag it out to open a separate window. **Move tab to its own window** also detaches it.
+
+Inside a note, **Ctrl+T** opens a new tab. **Ctrl+Tab** and **Ctrl+Shift+Tab** switch forward and back. The **+** at the left of the title bar creates an independent note. Groups, order and the selected tab are restored on startup.
+
+![Three notes share one tabbed window in the Chinese interface](docs/images/note-tabs.png)
+
 ## AI-Assisted Development
 
-This project uses AI assistance for implementation, UI iteration, documentation, and packaging. The maintained [Chinese development specification](docs/开发提示词.md) describes the current 0.7.1 behavior and engineering requirements; earlier revisions remain in Git history.
+This project uses AI assistance for implementation, UI iteration, documentation, and packaging. The development specification tracks product behavior and engineering requirements. [Development specification (Chinese)](docs/开发提示词.md)
 
 ## Why
 
@@ -124,7 +132,7 @@ Exit the previous version from the tray before upgrading, then install over it. 
 
 These images render the compiled 0.7.1 controls with sample notes. They contain no personal note data.
 
-For reusable launch images, raw UI captures, and editable sources, see the [0.6.0 press kit](assets/banners/desksticky-0.6.0/README.md). The [publishing guide](docs/PUBLISHING.md) includes a researched channel shortlist and Chinese/English submission drafts.
+For release images and distribution channels, see the [publishing guide](docs/PUBLISHING.md).
 
 ### Notes, Settings, And Tray
 
@@ -199,15 +207,7 @@ Create all installer and portable variants:
 powershell -ExecutionPolicy Bypass -File .\scripts\package.ps1 -AllInstallers
 ```
 
-Current package names:
-
-```text
-artifacts\installer\DeskStickyNotes-portable-0.7.1-win-x64-fd.zip
-artifacts\installer\DeskStickyNotes-portable-0.7.1-win-x64-runtime.zip
-artifacts\installer\DeskStickyNotesSetup-0.7.1-fd.exe
-artifacts\installer\DeskStickyNotesSetup-0.7.1-runtime.exe
-artifacts\installer\DeskStickyNotes-0.7.1-SHA256SUMS.txt
-```
+The script writes two installers, two portable ZIPs, and a SHA-256 manifest to `artifacts/installer/`. Each filename includes the build version.
 
 The packaging script downloads and verifies the Microsoft runtime installer automatically when it is missing:
 

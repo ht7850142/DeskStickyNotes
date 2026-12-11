@@ -165,4 +165,10 @@
     <sys:String x:Key="EditSelectAll">全選</sys:String>
     <sys:String x:Key="HotkeyDuplicate">請為每個操作設定不同的快速鍵。</sys:String>
     <sys:String x:Key="HotkeyUnavailable">{0} 無法使用或已被其他應用程式占用，請在設定中選擇其他組合鍵。</sys:String>
+    <sys:String x:Key="TabMenu">分頁</sys:String>
+    <sys:String x:Key="TabMenuHint">分頁：點選管理，拖曳到另一張便箋即可合併</sys:String>
+    <sys:String x:Key="NewTab">新增分頁</sys:String>
+    <sys:String x:Key="SwitchTab">切換分頁</sys:String>
+    <sys:String x:Key="MoveTabTo">移至其他便箋視窗</sys:String>
+    <sys:String x:Key="DetachTab">移至獨立視窗</sys:String>
 </ResourceDictionary>

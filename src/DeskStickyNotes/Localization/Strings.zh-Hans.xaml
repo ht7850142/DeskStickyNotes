@@ -171,4 +171,10 @@
     <sys:String x:Key="EditSelectAll">全选</sys:String>
     <sys:String x:Key="HotkeyDuplicate">请为每个操作设置不同的快捷键。</sys:String>
     <sys:String x:Key="HotkeyUnavailable">{0} 无法使用或已被其他应用占用，请在设置中选择其他组合键。</sys:String>
+    <sys:String x:Key="TabMenu">页签</sys:String>
+    <sys:String x:Key="TabMenuHint">页签：点击管理，拖到另一张便签可合并</sys:String>
+    <sys:String x:Key="NewTab">新建页签</sys:String>
+    <sys:String x:Key="SwitchTab">切换页签</sys:String>
+    <sys:String x:Key="MoveTabTo">移到其他便签窗口</sys:String>
+    <sys:String x:Key="DetachTab">拆到独立窗口</sys:String>
 </ResourceDictionary>

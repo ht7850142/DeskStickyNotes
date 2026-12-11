@@ -72,10 +72,7 @@ public partial class App : System.Windows.Application
 
         StartAutoSaveTimer();
 
-        foreach (var note in _notes.Where(note => note.Visible).ToList())
-        {
-            ShowNoteWindow(note, activate: false);
-        }
+        RestoreVisibleWindows();
     }
 
     protected override void OnExit(ExitEventArgs e)
@@ -90,6 +87,7 @@ public partial class App : System.Windows.Application
         IsExitRequested = true;
         _desktopRecovery.Dispose();
         _hotkeys?.Dispose();
+        foreach (var editor in _editors.Values) editor.PruneDetachedTextClips();
         SaveAll();
         _trayService?.Dispose();
         if (_ownsSingleInstanceMutex)
@@ -116,6 +114,11 @@ public partial class App : System.Windows.Application
         _settings.DefaultFontSize = Math.Clamp(_settings.DefaultFontSize, 10, 28);
         _settings.AutoSaveIntervalSeconds = Math.Clamp(_settings.AutoSaveIntervalSeconds, 1, 60);
 
+        LoadNotes();
+    }
+
+    private void LoadNotes()
+    {
         foreach (var noteModel in _storageService.LoadNotes())
         {
             _notes.Add(CreateViewModel(noteModel));
@@ -129,7 +132,7 @@ public partial class App : System.Windows.Application
 
     private NoteViewModel CreateViewModel(NoteModel model)
     {
-        var viewModel = new NoteViewModel(model, _settings.DefaultFontSize);
+        var viewModel = new NoteViewModel(model, _settings.DefaultFontSize) { NoteNumber = ++_nextNoteNumber };
         viewModel.NewNoteRequested += (_, _) => CreateNote();
         viewModel.HideRequested += (_, _) => HideNote(viewModel);
         viewModel.DeleteRequested += (_, _) => DeleteNote(viewModel);
@@ -185,6 +188,7 @@ public partial class App : System.Windows.Application
     private void PinCurrentNote()
     {
         var note = _notes.FirstOrDefault(item => item.Id == _lastActivatedNoteId)
+            ?? _notes.FirstOrDefault(item => item.Visible && _noteWindows.TryGetValue(item.Id, out var host) && host.ViewModel == item)
             ?? _notes.FirstOrDefault(item => item.Visible) ?? _notes.FirstOrDefault();
         if (note is null)
         {
@@ -196,7 +200,7 @@ public partial class App : System.Windows.Application
 
         // From another app, recall the last note ready to type, even if it was already pinned.
         var editing = _noteWindows.TryGetValue(note.Id, out var window) && window.IsActive
-            && window.IsVisible && window.WindowState != WindowState.Minimized && !window.IsCollapsedToIcon;
+            && window.ViewModel == note && window.IsVisible && window.WindowState != WindowState.Minimized && !window.IsCollapsedToIcon;
         SetNotePinned(note.Id, !editing || !note.Topmost);
     }
 
@@ -245,26 +249,16 @@ public partial class App : System.Windows.Application
 
     private void ShowAllNotes()
     {
-        foreach (var note in _notes)
-        {
-            ShowNoteWindow(note, activate: false);
-        }
-
+        foreach (var note in _notes) note.Visible = true;
+        RestoreVisibleWindows();
         _noteWindows.Values.LastOrDefault()?.Activate();
         SaveAll();
     }
 
     private void HideAllNotes()
     {
-        foreach (var note in _notes)
-        {
-            note.Visible = false;
-            if (_noteWindows.TryGetValue(note.Id, out var window))
-            {
-                window.HideFromDesktop();
-            }
-        }
-
+        foreach (var note in _notes) note.Visible = false;
+        foreach (var window in _noteWindows.Values.Distinct()) window.HideFromDesktop();
         SaveAll();
     }
 
@@ -272,7 +266,7 @@ public partial class App : System.Windows.Application
     {
         return _notes.Select(note => new TrayNote(note.Id, note.Title,
             note.Visible && _noteWindows.TryGetValue(note.Id, out var window)
-                && window.IsVisible && window.WindowState != WindowState.Minimized, note.Topmost)).ToList();
+                && window.ViewModel == note && window.IsVisible && window.WindowState != WindowState.Minimized, note.Topmost)).ToList();
     }
 
     private void SetNoteVisibility(Guid id, bool visible)
@@ -286,32 +280,39 @@ public partial class App : System.Windows.Application
         else
         {
             note.Visible = false;
-            if (_noteWindows.TryGetValue(id, out var window)) window.HideFromDesktop();
+            if (_noteWindows.TryGetValue(id, out var window))
+            {
+                var tabs = TabsOf(note);
+                var next = SelectedVisible(tabs);
+                if (next is null) window.HideFromDesktop();
+                else PresentTab(window, tabs, next);
+            }
         }
         SaveAll();
     }
 
     private void ShowNoteWindow(NoteViewModel note, bool activate)
     {
-        if (!_noteWindows.TryGetValue(note.Id, out var window))
+        var tabs = TabsOf(note);
+        note.Visible = true;
+        var window = tabs.Select(tab => _noteWindows.GetValueOrDefault(tab.Id)).FirstOrDefault(host => host is not null);
+        if (window is null)
         {
-            window = new NoteWindow(note);
-            var registeredWindow = window;
-            window.SourceInitialized += (_, _) => _desktopRecovery.Register(registeredWindow);
+            window = new NoteWindow(note, EditorFor(note));
+            window.SourceInitialized += (_, _) => _desktopRecovery.Register(window);
             window.Activated += (_, _) =>
             {
-                _lastActivatedNoteId = note.Id;
-                _desktopRecovery.NoteActivated(registeredWindow);
+                _lastActivatedNoteId = window.ViewModel.Id;
+                _desktopRecovery.NoteActivated(window);
             };
             window.Closed += (_, _) =>
             {
-                _desktopRecovery.Unregister(registeredWindow);
-                _noteWindows.Remove(note.Id);
+                _desktopRecovery.Unregister(window);
+                foreach (var id in _noteWindows.Where(entry => entry.Value == window).Select(entry => entry.Key).ToArray())
+                    _noteWindows.Remove(id);
             };
-            _noteWindows[note.Id] = window;
         }
-
-        note.Visible = true;
+        PresentTab(window, tabs, note);
 
         if (!window.IsVisible)
         {
@@ -365,12 +366,8 @@ public partial class App : System.Windows.Application
             }
         }
 
-        if (_noteWindows.TryGetValue(note.Id, out var window))
-        {
-            window.CloseForApplication();
-            _noteWindows.Remove(note.Id);
-        }
-
+        RemoveFromWindow(note);
+        if (_editors.Remove(note.Id, out var discarded)) discarded.Discard();
         _notes.Remove(note);
         SaveAll();
     }
@@ -421,6 +418,7 @@ public partial class App : System.Windows.Application
         }
 
         StartAutoSaveTimer();
+        foreach (var note in _notes) note.RefreshTabLabel();
         _trayService?.RefreshText();
         SaveAll();
     }
@@ -438,6 +436,9 @@ public partial class App : System.Windows.Application
 
     private void SaveAll()
     {
+        foreach (var note in _notes)
+            if (note.ToModel().TabGroupId.HasValue && _noteWindows.TryGetValue(note.Id, out var window) && window.ViewModel != note)
+                note.CopyWindowBoundsFrom(window.ViewModel);
         _storageService.SaveSettings(_settings);
         _storageService.SaveNotes(_notes.Select(note => note.ToModel()));
     }
@@ -452,7 +453,7 @@ public partial class App : System.Windows.Application
         IsExitRequested = true;
         SaveAll();
 
-        foreach (var window in _noteWindows.Values.ToList())
+        foreach (var window in _noteWindows.Values.Distinct().ToList())
         {
             window.CloseForApplication();
         }
