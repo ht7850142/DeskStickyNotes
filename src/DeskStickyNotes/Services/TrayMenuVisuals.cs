@@ -1,10 +1,14 @@
 using Drawing = System.Drawing;
 using Forms = System.Windows.Forms;
+using DeskStickyNotes.Themes;
 
 namespace DeskStickyNotes.Services;
 
 internal static class TrayMenuVisuals
 {
+    private static Drawing.Color ToDrawing(System.Windows.Media.Color color) =>
+        Drawing.Color.FromArgb(color.A, color.R, color.G, color.B);
+
     internal enum Glyph { New, Notes, Show, Hide, Pin, PinAll, Settings, Exit }
 
     public static Forms.ToolStripRenderer CreateRenderer() => Forms.SystemInformation.HighContrast
@@ -19,7 +23,7 @@ internal static class TrayMenuVisuals
         using var graphics = Drawing.Graphics.FromImage(bitmap);
         graphics.ScaleTransform(scale, scale);
         graphics.SmoothingMode = Drawing.Drawing2D.SmoothingMode.AntiAlias;
-        var color = Forms.SystemInformation.HighContrast ? Drawing.SystemColors.MenuText : Drawing.Color.FromArgb(52, 93, 80);
+        var color = Forms.SystemInformation.HighContrast ? Drawing.SystemColors.MenuText : ToDrawing(PaperColors.Accent);
         using var pen = new Drawing.Pen(color, 1.5f)
         {
             StartCap = Drawing.Drawing2D.LineCap.Round,
@@ -74,8 +78,8 @@ internal static class TrayMenuVisuals
 
     private sealed class Colors : Forms.ProfessionalColorTable
     {
-        private static readonly Drawing.Color Surface = Drawing.Color.FromArgb(252, 252, 248);
-        private static readonly Drawing.Color Selection = Drawing.Color.FromArgb(228, 237, 229);
+        private static readonly Drawing.Color Surface = ToDrawing(PaperColors.Surface);
+        private static readonly Drawing.Color Selection = ToDrawing(PaperColors.Highlight);
         public override Drawing.Color ToolStripDropDownBackground => Surface;
         public override Drawing.Color ImageMarginGradientBegin => Surface;
         public override Drawing.Color ImageMarginGradientMiddle => Surface;
@@ -87,8 +91,8 @@ internal static class TrayMenuVisuals
         public override Drawing.Color MenuItemPressedGradientMiddle => Selection;
         public override Drawing.Color MenuItemPressedGradientEnd => Selection;
         public override Drawing.Color MenuItemBorder => Selection;
-        public override Drawing.Color MenuBorder => Drawing.Color.FromArgb(215, 224, 213);
-        public override Drawing.Color SeparatorDark => Drawing.Color.FromArgb(223, 228, 219);
+        public override Drawing.Color MenuBorder => ToDrawing(PaperColors.Border);
+        public override Drawing.Color SeparatorDark => ToDrawing(PaperColors.Divider);
         public override Drawing.Color SeparatorLight => Surface;
         public override Drawing.Color CheckBackground => Selection;
         public override Drawing.Color CheckSelectedBackground => Selection;
@@ -97,10 +101,49 @@ internal static class TrayMenuVisuals
 
     private sealed class Renderer() : Forms.ToolStripProfessionalRenderer(new Colors())
     {
+        protected override void OnRenderMenuItemBackground(Forms.ToolStripItemRenderEventArgs e)
+        {
+            if (!e.Item.Enabled || !(e.Item.Selected || e.Item.Pressed)) return;
+            var scale = (e.ToolStrip?.DeviceDpi ?? 96) / 96f;
+            var inset = 2 * scale;
+            var diameter = 10 * scale;
+            var right = e.Item.Width - inset - diameter;
+            var bottom = e.Item.Height - inset - diameter;
+            using var path = new Drawing.Drawing2D.GraphicsPath();
+            path.AddArc(inset, inset, diameter, diameter, 180, 90);
+            path.AddArc(right, inset, diameter, diameter, 270, 90);
+            path.AddArc(right, bottom, diameter, diameter, 0, 90);
+            path.AddArc(inset, bottom, diameter, diameter, 90, 90);
+            path.CloseFigure();
+            var state = e.Graphics.Save();
+            e.Graphics.SmoothingMode = Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            using var fill = new Drawing.SolidBrush(ToDrawing(e.Item.Pressed ? PaperColors.Pressed : PaperColors.Highlight));
+            e.Graphics.FillPath(fill, path);
+            e.Graphics.Restore(state);
+        }
+
+        protected override void OnRenderArrow(Forms.ToolStripArrowRenderEventArgs e)
+        {
+            if (e.Direction is not (Forms.ArrowDirection.Left or Forms.ArrowDirection.Right))
+            {
+                base.OnRenderArrow(e);
+                return;
+            }
+            var centerX = e.ArrowRectangle.Left + e.ArrowRectangle.Width / 2f;
+            var centerY = e.ArrowRectangle.Top + e.ArrowRectangle.Height / 2f;
+            var scale = (e.Item?.Owner?.DeviceDpi ?? 96) / 96f;
+            var dx = (e.Direction == Forms.ArrowDirection.Right ? 2 : -2) * scale;
+            using var pen = new Drawing.Pen(ToDrawing(e.Item?.Enabled == false ? PaperColors.Disabled : PaperColors.Ink), 1.4f * scale);
+            var state = e.Graphics.Save();
+            e.Graphics.SmoothingMode = Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            e.Graphics.DrawLines(pen, new Drawing.PointF[] { new(centerX - dx, centerY - 4 * scale), new(centerX + dx, centerY), new(centerX - dx, centerY + 4 * scale) });
+            e.Graphics.Restore(state);
+        }
+
         protected override void OnRenderItemText(Forms.ToolStripItemTextRenderEventArgs e)
         {
             e.TextColor = e.Item.Enabled || e.Item is Forms.ToolStripLabel
-                ? Drawing.Color.FromArgb(41, 54, 47) : Drawing.Color.FromArgb(116, 126, 114);
+                ? ToDrawing(PaperColors.Ink) : ToDrawing(PaperColors.Disabled);
             base.OnRenderItemText(e);
         }
     }

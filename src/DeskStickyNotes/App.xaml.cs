@@ -347,20 +347,9 @@ public partial class App : System.Windows.Application
     {
         if (!IsEmptyNote(note))
         {
-            var result = _noteWindows.TryGetValue(note.Id, out var owner)
-                ? System.Windows.MessageBox.Show(
-                    owner,
-                    LocalizationService.Get("DeleteConfirmText"),
-                    LocalizationService.Get("DeleteConfirmTitle"),
-                    MessageBoxButton.YesNo,
-                    MessageBoxImage.Question)
-                : System.Windows.MessageBox.Show(
-                    LocalizationService.Get("DeleteConfirmText"),
-                    LocalizationService.Get("DeleteConfirmTitle"),
-                    MessageBoxButton.YesNo,
-                    MessageBoxImage.Question);
-
-            if (result != MessageBoxResult.Yes)
+            _noteWindows.TryGetValue(note.Id, out var owner);
+            var prompt = new PromptWindow(owner, LocalizationService.Get("DeleteConfirmText"), note.TabLabel, confirmDelete: true);
+            if (prompt.ShowDialog() != true)
             {
                 return;
             }

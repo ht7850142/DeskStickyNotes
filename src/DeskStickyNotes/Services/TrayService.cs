@@ -105,6 +105,8 @@ public sealed class TrayService : IDisposable
         _newNoteItem = new Forms.ToolStripMenuItem("", null, (_, _) => _newNote());
         _noteListItem = new Forms.ToolStripMenuItem();
         _pinListItem = new Forms.ToolStripMenuItem();
+        _noteListItem.DropDown.Renderer = menu.Renderer;
+        _pinListItem.DropDown.Renderer = menu.Renderer;
         _pinAllItem = new Forms.ToolStripMenuItem("", null, (_, _) => _setAllPinned(_pinAllItem!.Tag is true));
         _showAllItem = new Forms.ToolStripMenuItem("", null, (_, _) => _showAllNotes());
         _hideAllItem = new Forms.ToolStripMenuItem("", null, (_, _) => _hideAllNotes());

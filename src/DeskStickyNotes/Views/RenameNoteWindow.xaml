@@ -5,8 +5,8 @@
         Title="{DynamicResource RenameNoteTitle}"
         Icon="/Assets/AppIcon.ico"
         Width="420" SizeToContent="Height" ResizeMode="NoResize"
-        ShowInTaskbar="False" WindowStartupLocation="CenterOwner" Background="#F8FAFC">
-    <StackPanel Margin="20">
+        ShowInTaskbar="False" WindowStartupLocation="CenterOwner" Background="{StaticResource SettingsSurfaceBrush}">
+    <StackPanel Margin="24">
         <TextBlock Text="{DynamicResource RenameNoteTitle}" FontSize="20" FontWeight="SemiBold"
                    Foreground="{StaticResource TextPrimaryBrush}" />
         <TextBlock Text="{DynamicResource RenameNoteDescription}" Margin="0,8,0,16" TextWrapping="Wrap"

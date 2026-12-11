@@ -37,8 +37,10 @@ internal static partial class Program
         if (args.Length == 2 && args[0] == "--render-press-assets") return RenderPressAssets(args[1]);
         if (args.Length == 2 && args[0] == "--render-scrollbars") return RenderScrollbarPreview(args[1]);
         if (args.Length == 2 && args[0] == "--render-tabs") return RenderTabs(args[1]);
+        if (args.Length == 2 && args[0] == "--render-menus") { PaperMenuSurfaces(args[1]); return 0; }
         if (args.Length == 2 && args[0] == "--check-saved-tabs") return CheckSavedTabWindows(args[1]);
         if (args.SequenceEqual(new[] { "--test-tab-input" })) return NativeTabInput();
+        if (args.SequenceEqual(new[] { "--test-menu-input" })) { PaperMenuSurfaces(null, checkKeyboard: true); return 0; }
         var tests = new (string Name, Action Run)[]
         {
             ("All eight resize handles move the requested edges", ResizeEveryEdge),
@@ -70,7 +72,8 @@ internal static partial class Program
             ("Window names, compact layout, editor feedback, scrolling, settings layout, pin preference, and native stacking", WindowCollapseRestore),
             ("Native tab menus merge and detach windows while retaining editors, undo, pinning and bounds", TabWindowActions),
             ("Tab order, selection, hidden notes, legacy notes and independent windows survive reload", SavedTabWorkspace),
-            ("Narrow windows reveal the selected tab and pending text imports stay with their original editor", TabOverflowAndImport)
+            ("Narrow windows reveal the selected tab and pending text imports stay with their original editor", TabOverflowAndImport),
+            ("Paper menus reach nested tab actions, editor commands, form fields and confirmation dialogs", () => PaperMenuSurfaces(null))
         };
 
         var failures = 0;

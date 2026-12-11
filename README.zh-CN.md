@@ -16,6 +16,8 @@ English: [README.md](README.md)
 
 ### 0.8.0 预览版 · 把便签放在一起
 
+[下载 0.8.0-preview.3 Windows x64 安装包](https://github.com/ht7850142/DeskStickyNotes/releases/download/v0.8.0-preview.3/DeskStickyNotesSetup-0.8.0-preview.3-win-x64.exe)
+
 按住一张便签的标题，拖到另一张便签上。看到边框亮起后松开，两张便签就会合在同一个窗口里。拖到桌面空白处可以移动便签，拖动中按 `Esc` 可以取消。
 
 合并后点页签切换，左右拖动排序。把页签或当前便签的标题拖出窗口就能拆开，拖到第三张便签上则会移入那一组。拖动标题栏空白处可以移动整组。
@@ -25,6 +27,10 @@ English: [README.md](README.md)
 在便签里按 `Ctrl+T` 新建同窗口的页签，用 `Ctrl+Tab` 和 `Ctrl+Shift+Tab` 前后切换。标题栏左侧的 **＋** 仍可新建独立便签。重新打开软件会恢复分组、顺序和正在查看的页签。
 
 ![同一窗口中打开本周计划、会议记录和阅读清单三张便签](docs/images/note-tabs.png)
+
+点击标题栏的页签按钮，展开“切换页签”即可查看当前窗口的便签。右侧的勾标记当前页签。页签菜单、右键菜单和工具栏菜单都使用同一套纸白底色与松绿高亮。
+
+![纸白页签菜单与切换列表，当前的工作计划旁带有勾选标记](docs/images/note-menus.png)
 
 ## AI 辅助开发
 

@@ -119,9 +119,9 @@
                                 Click="EditorToolButton_Click"
                                 Tag="AlignLeft">
                             <Grid Width="14" Height="14">
-                                <Rectangle Width="14" Height="1.6" RadiusX="0.8" RadiusY="0.8" Fill="#344054" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,2,0,0" />
-                                <Rectangle Width="10" Height="1.6" RadiusX="0.8" RadiusY="0.8" Fill="#344054" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,6,0,0" />
-                                <Rectangle Width="13" Height="1.6" RadiusX="0.8" RadiusY="0.8" Fill="#344054" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,10,0,0" />
+                                <Rectangle Width="14" Height="1.6" RadiusX="0.8" RadiusY="0.8" Fill="{StaticResource NoteControlBrush}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,2,0,0" />
+                                <Rectangle Width="10" Height="1.6" RadiusX="0.8" RadiusY="0.8" Fill="{StaticResource NoteControlBrush}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,6,0,0" />
+                                <Rectangle Width="13" Height="1.6" RadiusX="0.8" RadiusY="0.8" Fill="{StaticResource NoteControlBrush}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,10,0,0" />
                             </Grid>
                         </Button>
                         <Button ToolTip="{DynamicResource TipAlignCenter}"
@@ -129,9 +129,9 @@
                                 Click="EditorToolButton_Click"
                                 Tag="AlignCenter">
                             <Grid Width="14" Height="14">
-                                <Rectangle Width="14" Height="1.6" RadiusX="0.8" RadiusY="0.8" Fill="#344054" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,2,0,0" />
-                                <Rectangle Width="10" Height="1.6" RadiusX="0.8" RadiusY="0.8" Fill="#344054" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,6,0,0" />
-                                <Rectangle Width="13" Height="1.6" RadiusX="0.8" RadiusY="0.8" Fill="#344054" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,10,0,0" />
+                                <Rectangle Width="14" Height="1.6" RadiusX="0.8" RadiusY="0.8" Fill="{StaticResource NoteControlBrush}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,2,0,0" />
+                                <Rectangle Width="10" Height="1.6" RadiusX="0.8" RadiusY="0.8" Fill="{StaticResource NoteControlBrush}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,6,0,0" />
+                                <Rectangle Width="13" Height="1.6" RadiusX="0.8" RadiusY="0.8" Fill="{StaticResource NoteControlBrush}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,10,0,0" />
                             </Grid>
                         </Button>
                         <Button ToolTip="{DynamicResource TipAlignRight}"
@@ -139,9 +139,9 @@
                                 Click="EditorToolButton_Click"
                                 Tag="AlignRight">
                             <Grid Width="14" Height="14">
-                                <Rectangle Width="14" Height="1.6" RadiusX="0.8" RadiusY="0.8" Fill="#344054" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,0,0" />
-                                <Rectangle Width="10" Height="1.6" RadiusX="0.8" RadiusY="0.8" Fill="#344054" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,0,0" />
-                                <Rectangle Width="13" Height="1.6" RadiusX="0.8" RadiusY="0.8" Fill="#344054" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,0,0" />
+                                <Rectangle Width="14" Height="1.6" RadiusX="0.8" RadiusY="0.8" Fill="{StaticResource NoteControlBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,0,0" />
+                                <Rectangle Width="10" Height="1.6" RadiusX="0.8" RadiusY="0.8" Fill="{StaticResource NoteControlBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,0,0" />
+                                <Rectangle Width="13" Height="1.6" RadiusX="0.8" RadiusY="0.8" Fill="{StaticResource NoteControlBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,0,0" />
                             </Grid>
                         </Button>
                     </StackPanel>
@@ -155,7 +155,7 @@
                          FontFamily="{DynamicResource UiFontFamily}"
                          Foreground="{Binding TextForegroundHex}"
                          CaretBrush="{Binding TextForegroundHex}"
-                         SelectionBrush="#93C5FD"
+                         SelectionBrush="{StaticResource TextSelectionBrush}"
                          Background="Transparent"
                          BorderThickness="0"
                          Padding="15,12,14,12"
@@ -189,8 +189,8 @@
                     Padding="10"
                     Visibility="Collapsed"
                     IsHitTestVisible="False"
-                    Background="#F2FFFFFF"
-                    BorderBrush="#7C9DCC"
+                    Background="{StaticResource SettingsSurfaceBrush}"
+                    BorderBrush="{StaticResource PrimaryBrush}"
                     BorderThickness="1.5"
                     CornerRadius="9">
                 <Border.Effect>
@@ -198,18 +198,18 @@
                                       ShadowDepth="1"
                                       Direction="270"
                                       Opacity="0.16"
-                                      Color="#111827" />
+                                      Color="{StaticResource PaperShadowColor}" />
                 </Border.Effect>
                 <StackPanel HorizontalAlignment="Center"
                             VerticalAlignment="Center">
                     <Border Width="32"
                             Height="32"
                             HorizontalAlignment="Center"
-                            Background="#E8F0FF"
+                            Background="{StaticResource PaperHighlightBrush}"
                             CornerRadius="12">
                         <Viewbox Width="18" Height="18">
                             <Path Fill="Transparent"
-                                  Stroke="#2563EB"
+                                  Stroke="{StaticResource PrimaryBrush}"
                                   StrokeThickness="1.7"
                                   StrokeStartLineCap="Round"
                                   StrokeEndLineCap="Round"

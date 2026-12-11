@@ -53,7 +53,7 @@ public partial class SettingsWindow : Window
         }
         catch (Win32Exception error)
         {
-            System.Windows.MessageBox.Show(this, error.Message, e.Uri.AbsoluteUri, MessageBoxButton.OK, MessageBoxImage.Information);
+            PromptWindow.ShowMessage(this, e.Uri.AbsoluteUri, error.Message);
         }
     }
 

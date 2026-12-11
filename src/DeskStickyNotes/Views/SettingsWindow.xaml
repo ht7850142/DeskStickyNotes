@@ -25,9 +25,9 @@
             <Setter Property="FontSize" Value="12" />
             <Setter Property="LineHeight" Value="18" />
             <Setter Property="TextWrapping" Value="Wrap" />
-            <Setter Property="Foreground" Value="{StaticResource SettingsMutedBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
         </Style>
-        <Style x:Key="HotkeyEntryStyle" TargetType="TextBox">
+        <Style x:Key="HotkeyEntryStyle" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
             <Setter Property="IsReadOnly" Value="True" />
             <Setter Property="MinHeight" Value="36" />
             <Setter Property="Padding" Value="10,8" />
@@ -39,17 +39,17 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TextBox">
-                        <Border x:Name="Field" Background="White" BorderBrush="{StaticResource SettingsDividerBrush}"
+                        <Border x:Name="Field" Background="{StaticResource FieldSurfaceBrush}" BorderBrush="{StaticResource SettingsDividerBrush}"
                                 BorderThickness="1" CornerRadius="6" Padding="{TemplateBinding Padding}">
                             <Grid>
                                 <ScrollViewer x:Name="PART_ContentHost" />
                                 <TextBlock x:Name="Hint" Visibility="Collapsed" IsHitTestVisible="False" FontSize="12"
-                                           Text="{DynamicResource HotkeyNotSet}" Foreground="{StaticResource SettingsMutedBrush}" />
+                                           Text="{DynamicResource HotkeyNotSet}" Foreground="{StaticResource TextSecondaryBrush}" />
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="Text" Value=""><Setter TargetName="Hint" Property="Visibility" Value="Visible" /></Trigger>
-                            <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Field" Property="BorderBrush" Value="{StaticResource NoteFocusBrush}" /></Trigger>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Field" Property="BorderBrush" Value="{StaticResource PrimaryBrush}" /></Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -103,13 +103,13 @@
                                             <ContentPresenter />
                                         </Border>
                                         <ControlTemplate.Triggers>
-                                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chip" Property="Background" Value="#EEF2EC" /></Trigger>
+                                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chip" Property="Background" Value="{StaticResource PanelBrush}" /></Trigger>
                                             <Trigger Property="IsSelected" Value="True">
-                                                <Setter TargetName="Chip" Property="Background" Value="#E7EEE7" />
-                                                <Setter TargetName="Chip" Property="BorderBrush" Value="{StaticResource NotePinnedBrush}" />
+                                                <Setter TargetName="Chip" Property="Background" Value="{StaticResource PaperHighlightBrush}" />
+                                                <Setter TargetName="Chip" Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
                                             </Trigger>
                                             <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                                                <Setter TargetName="Chip" Property="BorderBrush" Value="{StaticResource NoteFocusBrush}" />
+                                                <Setter TargetName="Chip" Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
                                                 <Setter TargetName="Chip" Property="BorderThickness" Value="2" />
                                                 <Setter TargetName="Chip" Property="Padding" Value="9,6" />
                                             </Trigger>
@@ -131,7 +131,7 @@
                 <DockPanel Margin="0,8,0,0">
                     <TextBlock Text="{DynamicResource SettingFontSize}" Style="{StaticResource SettingsLabel}" />
                     <TextBlock Text="{Binding DefaultFontSize, StringFormat={}{0:0}}" HorizontalAlignment="Right"
-                               FontWeight="SemiBold" Foreground="{StaticResource NotePinnedBrush}" />
+                               FontWeight="SemiBold" Foreground="{StaticResource PrimaryBrush}" />
                 </DockPanel>
                 <Slider x:Name="FontSizeSlider" Minimum="10" Maximum="28" TickFrequency="1" IsSnapToTickEnabled="True"
                         IsMoveToPointEnabled="True" Value="{Binding DefaultFontSize}"
@@ -235,8 +235,8 @@
                 <DockPanel>
                     <TextBlock Text="{DynamicResource SettingAutoSave}" Style="{StaticResource SettingsLabel}" />
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <TextBlock Text="{Binding AutoSaveIntervalSeconds, StringFormat={}{0:0}}" Foreground="{StaticResource NotePinnedBrush}" FontWeight="SemiBold" />
-                        <TextBlock Text="{DynamicResource SettingsSecondsUnit}" Foreground="{StaticResource SettingsMutedBrush}" Margin="4,0,0,0" />
+                        <TextBlock Text="{Binding AutoSaveIntervalSeconds, StringFormat={}{0:0}}" Foreground="{StaticResource PrimaryBrush}" FontWeight="SemiBold" />
+                        <TextBlock Text="{DynamicResource SettingsSecondsUnit}" Foreground="{StaticResource TextSecondaryBrush}" Margin="4,0,0,0" />
                     </StackPanel>
                 </DockPanel>
                 <Slider x:Name="AutoSaveSlider" Minimum="1" Maximum="60" TickFrequency="1" IsSnapToTickEnabled="True"
@@ -250,7 +250,7 @@
         <Border Grid.Row="2" BorderBrush="{StaticResource SettingsDividerBrush}" BorderThickness="0,1,0,0"
                 Background="{StaticResource SettingsSurfaceBrush}" Padding="28,16">
             <StackPanel>
-                <TextBlock Text="{Binding ValidationError}" Foreground="#963A36" TextWrapping="Wrap" Margin="0,0,0,10"
+                <TextBlock Text="{Binding ValidationError}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" Margin="0,0,0,10"
                            AutomationProperties.LiveSetting="Assertive">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
@@ -274,7 +274,7 @@
                         </WrapPanel>
                         <TextBlock TextWrapping="Wrap" FontSize="12" Margin="0,3,0,0">
                             <Hyperlink x:Name="RepositoryLink" NavigateUri="https://github.com/ht7850142/DeskStickyNotes"
-                                       Foreground="{StaticResource NotePinnedBrush}" RequestNavigate="RepositoryLink_RequestNavigate">
+                                       Foreground="{StaticResource PrimaryBrush}" RequestNavigate="RepositoryLink_RequestNavigate">
                                 <Run Text="{Binding NavigateUri.AbsoluteUri, ElementName=RepositoryLink, Mode=OneWay}" />
                             </Hyperlink>
                         </TextBlock>

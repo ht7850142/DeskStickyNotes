@@ -112,7 +112,6 @@ public partial class NoteWindow
     private ContextMenu CreateTabMenu()
     {
         var menu = new ContextMenu();
-        menu.SetResourceReference(FontFamilyProperty, "UiFontFamily");
         menu.Opened += (_, _) => PopulateTabMenu(menu.Items);
         return menu;
     }
@@ -136,6 +135,7 @@ public partial class NoteWindow
             }
             items.Add(select);
         }
+        items.Add(new Separator());
         var move = new MenuItem { Header = LocalizationService.Get("MoveTabTo") };
         foreach (var target in App.Current.OtherTabWindows(note))
         {

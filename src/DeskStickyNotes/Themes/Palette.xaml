@@ -1,0 +1,20 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:theme="clr-namespace:DeskStickyNotes.Themes">
+    <SolidColorBrush x:Key="SettingsSurfaceBrush" Color="{x:Static theme:PaperColors.Surface}" />
+    <SolidColorBrush x:Key="FieldSurfaceBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="PanelBrush" Color="#F4F6F1" />
+    <SolidColorBrush x:Key="PanelBorderBrush" Color="{x:Static theme:PaperColors.Border}" />
+    <SolidColorBrush x:Key="SettingsDividerBrush" Color="{x:Static theme:PaperColors.Divider}" />
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="{x:Static theme:PaperColors.Ink}" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#606D62" />
+    <SolidColorBrush x:Key="DisabledInkBrush" Color="{x:Static theme:PaperColors.Disabled}" />
+    <SolidColorBrush x:Key="PrimaryBrush" Color="{x:Static theme:PaperColors.Accent}" />
+    <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#294E42" />
+    <SolidColorBrush x:Key="PaperHighlightBrush" Color="{x:Static theme:PaperColors.Highlight}" />
+    <SolidColorBrush x:Key="PaperPressedBrush" Color="{x:Static theme:PaperColors.Pressed}" />
+    <SolidColorBrush x:Key="TextSelectionBrush" Color="#88AC99" />
+    <SolidColorBrush x:Key="DangerBrush" Color="#963A36" />
+    <Color x:Key="PaperShadowColor">#25382D</Color>
+    <Geometry x:Key="MenuCheckGeometry">M1,5 L4,8 L11,1</Geometry>
+</ResourceDictionary>

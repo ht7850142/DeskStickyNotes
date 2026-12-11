@@ -129,12 +129,7 @@ public partial class TextClipPreviewWindow : Window
         }
         catch
         {
-            System.Windows.MessageBox.Show(
-                this,
-                LocalizationService.Get("TextClipClipboardError"),
-                LocalizationService.Get("TextClipPreviewTitle"),
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
+            PromptWindow.ShowMessage(this, LocalizationService.Get("TextClipPreviewTitle"), LocalizationService.Get("TextClipClipboardError"));
         }
     }
 

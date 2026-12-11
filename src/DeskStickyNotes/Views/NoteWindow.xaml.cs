@@ -208,8 +208,7 @@ public partial class NoteWindow : Window, IDesktopRecoverableNote
 
     private ContextMenu CreateNoteContextMenu(bool forEditor)
     {
-        var menu = new ContextMenu { Padding = new Thickness(4), MinWidth = 192 };
-        menu.SetResourceReference(FontFamilyProperty, "UiFontFamily");
+        var menu = new ContextMenu();
         if (forEditor)
         {
             foreach (var (command, label) in new[] { (ApplicationCommands.Cut, "EditCut"), (ApplicationCommands.Copy, "EditCopy"),
@@ -347,7 +346,7 @@ public partial class NoteWindow : Window, IDesktopRecoverableNote
         var minimize = DocumentView.CreateFlyoutButton(LocalizationService.Get("TipHideNote"));
         minimize.Click += (_, _) => { DocumentView.CloseOpenFlyout(); ViewModel.HideCommand.Execute(null); };
         var delete = DocumentView.CreateFlyoutButton(LocalizationService.Get("TipDeleteNote"));
-        delete.Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(150, 58, 54));
+        delete.SetResourceReference(ForegroundProperty, "DangerBrush");
         delete.Click += (_, _) => { DocumentView.CloseOpenFlyout(); ViewModel.DeleteCommand.Execute(null); };
         DocumentView.ShowFlyout(owner, new UIElement[] { rename, minimize, NoteEditorView.CreateFlyoutSeparator(), delete }, 168);
     }

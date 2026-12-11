@@ -386,6 +386,12 @@ public partial class NoteEditorView : System.Windows.Controls.UserControl
         KeyboardNavigation.SetTabNavigation(panel, KeyboardNavigationMode.Cycle);
         panel.PreviewKeyDown += (_, e) =>
         {
+            if (e.Key is Key.Up or Key.Down && Keyboard.FocusedElement is System.Windows.Controls.Button row)
+            {
+                var direction = e.Key == Key.Down ? FocusNavigationDirection.Next : FocusNavigationDirection.Previous;
+                e.Handled = row.MoveFocus(new TraversalRequest(direction));
+                return;
+            }
             if (e.Key != Key.Escape)
             {
                 return;
@@ -401,10 +407,16 @@ public partial class NoteEditorView : System.Windows.Controls.UserControl
             panel.Children.Add(item);
         }
 
-        var root = new Border
+        var root = new ContentControl
         {
-            Style = (Style)FindResource("FlyoutMenuBorderStyle"),
-            Child = panel
+            Style = (Style)FindResource("PaperPopupStyle"),
+            Content = new ScrollViewer
+            {
+                Content = panel,
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+                Focusable = false
+            }
         };
 
         var popup = new Popup
@@ -415,7 +427,7 @@ public partial class NoteEditorView : System.Windows.Controls.UserControl
             PlacementTarget = owner,
             PopupAnimation = PopupAnimation.Fade,
             StaysOpen = false,
-            VerticalOffset = 4
+            HorizontalOffset = -6
         };
 
         popup.Closed += (_, _) =>
@@ -459,7 +471,7 @@ public partial class NoteEditorView : System.Windows.Controls.UserControl
         {
             Text = Services.LocalizationService.Get(resourceKey),
             Margin = new Thickness(9, 5, 9, 3),
-            Foreground = ToBrush("#667085"),
+            Foreground = (System.Windows.Media.Brush)FindResource("TextSecondaryBrush"),
             FontSize = 11,
             FontWeight = FontWeights.SemiBold
         };
@@ -471,7 +483,7 @@ public partial class NoteEditorView : System.Windows.Controls.UserControl
         {
             Height = 1,
             Margin = new Thickness(7, 5, 7, 4),
-            Background = ToBrush("#24000000")
+            Background = (System.Windows.Media.Brush)App.Current.FindResource("SettingsDividerBrush")
         };
     }
 
@@ -488,7 +500,7 @@ public partial class NoteEditorView : System.Windows.Controls.UserControl
         {
             Text = $"{Math.Round(ViewModel.BackgroundOpacity * 100):0}%",
             Margin = new Thickness(0, 0, 0, 2),
-            Foreground = ToBrush("#475467"),
+            Foreground = (System.Windows.Media.Brush)FindResource("TextSecondaryBrush"),
             FontSize = 12,
             HorizontalAlignment = System.Windows.HorizontalAlignment.Right
         };
@@ -497,6 +509,7 @@ public partial class NoteEditorView : System.Windows.Controls.UserControl
 
         var slider = new Slider
         {
+            Style = (Style)FindResource("SettingsSliderStyle"),
             Minimum = NoteAppearance.MinBackgroundOpacity * 100,
             Maximum = NoteAppearance.MaxBackgroundOpacity * 100,
             Value = ViewModel.BackgroundOpacity * 100,
@@ -515,6 +528,19 @@ public partial class NoteEditorView : System.Windows.Controls.UserControl
         panel.Children.Add(slider);
         return panel;
     }
+
+    private System.Windows.Shapes.Path CreateSelectionCheck(bool selected) => new()
+    {
+        Data = (Geometry)FindResource("MenuCheckGeometry"),
+        Stroke = (System.Windows.Media.Brush)FindResource("PrimaryBrush"),
+        StrokeThickness = 1.7,
+        StrokeLineJoin = PenLineJoin.Round,
+        StrokeStartLineCap = PenLineCap.Round,
+        StrokeEndLineCap = PenLineCap.Round,
+        VerticalAlignment = VerticalAlignment.Center,
+        HorizontalAlignment = System.Windows.HorizontalAlignment.Right,
+        Visibility = selected ? Visibility.Visible : Visibility.Hidden
+    };
 
     private System.Windows.Controls.Button CreateColorFlyoutButton(string color)
     {
@@ -547,16 +573,7 @@ public partial class NoteEditorView : System.Windows.Controls.UserControl
         Grid.SetColumn(label, 1);
         grid.Children.Add(label);
 
-        var check = new TextBlock
-        {
-            Text = isSelected ? "✓" : "",
-            Width = 16,
-            Foreground = ToBrush("#2563EB"),
-            FontSize = 13,
-            FontWeight = FontWeights.Bold,
-            HorizontalAlignment = System.Windows.HorizontalAlignment.Right,
-            VerticalAlignment = System.Windows.VerticalAlignment.Center
-        };
+        var check = CreateSelectionCheck(isSelected);
         Grid.SetColumn(check, 2);
         grid.Children.Add(check);
 
@@ -608,16 +625,7 @@ public partial class NoteEditorView : System.Windows.Controls.UserControl
         Grid.SetColumn(label, 1);
         grid.Children.Add(label);
 
-        var check = new TextBlock
-        {
-            Text = isSelected ? "✓" : "",
-            Width = 16,
-            Foreground = ToBrush("#2563EB"),
-            FontSize = 13,
-            FontWeight = FontWeights.Bold,
-            HorizontalAlignment = System.Windows.HorizontalAlignment.Right,
-            VerticalAlignment = System.Windows.VerticalAlignment.Center
-        };
+        var check = CreateSelectionCheck(isSelected);
         Grid.SetColumn(check, 2);
         grid.Children.Add(check);
 
@@ -1044,10 +1052,7 @@ public partial class NoteEditorView : System.Windows.Controls.UserControl
     {
         if (_discarded) return;
         var title = LocalizationService.Get(titleResourceKey);
-        if (Window.GetWindow(this) is { } owner)
-            System.Windows.MessageBox.Show(owner, message, title, MessageBoxButton.OK, MessageBoxImage.Information);
-        else
-            System.Windows.MessageBox.Show(message, title, MessageBoxButton.OK, MessageBoxImage.Information);
+        PromptWindow.ShowMessage(Window.GetWindow(this), title, message);
     }
 
     private async void Editor_Pasting(object sender, DataObjectPastingEventArgs e)
@@ -1112,9 +1117,10 @@ public partial class NoteEditorView : System.Windows.Controls.UserControl
 
         foreach (var element in FindLogicalTextElements(Editor.Document))
         {
-            if (element is Hyperlink)
+            if (element is Hyperlink link)
             {
-                element.Foreground = linkBrush;
+                link.Foreground = linkBrush;
+                if (TryGetTextClipId(link.NavigateUri, out _)) link.Background = TextClipBackground();
             }
             else
             {
@@ -1678,10 +1684,13 @@ public partial class NoteEditorView : System.Windows.Controls.UserControl
         }
     }
 
+    private System.Windows.Media.Brush TextClipBackground() =>
+        ViewModel.LinkForegroundHex == NoteAppearance.LightLink ? ToBrush("#80304437") : (System.Windows.Media.Brush)FindResource("PaperHighlightBrush");
+
     private void ConfigureTextClipLink(Hyperlink hyperlink)
     {
         hyperlink.Foreground = ToBrush(ViewModel.LinkForegroundHex);
-        hyperlink.Background = ToBrush("#72FFFFFF");
+        hyperlink.Background = TextClipBackground();
         hyperlink.FontSize = 12.5;
         hyperlink.FontWeight = FontWeights.SemiBold;
         hyperlink.TextDecorations = null;

@@ -7,7 +7,7 @@
         MinWidth="{x:Static models:NoteModel.MinWidth}"
         MinHeight="{x:Static models:NoteModel.MinHeight}"
         WindowStyle="None"
-        ResizeMode="CanResizeWithGrip"
+        ResizeMode="CanResize"
         AllowsTransparency="True"
         ShowActivated="False"
         UseLayoutRounding="True"
@@ -52,7 +52,7 @@
                                 </DockPanel>
                                 <Border x:Name="SelectionMark" Height="2" VerticalAlignment="Bottom"
                                         Background="Transparent" Margin="5,0" />
-                                <Border x:Name="InsertionMark" Width="2" Visibility="Collapsed" Background="{StaticResource NotePinnedBrush}" />
+                                <Border x:Name="InsertionMark" Width="2" Visibility="Collapsed" Background="{StaticResource PrimaryBrush}" />
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -61,11 +61,11 @@
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
                                 <Setter TargetName="TabFace" Property="Background" Value="#E7FFFFFF" />
-                                <Setter TargetName="SelectionMark" Property="Background" Value="{StaticResource NotePinnedBrush}" />
+                                <Setter TargetName="SelectionMark" Property="Background" Value="{StaticResource PrimaryBrush}" />
                                 <Setter TargetName="TabText" Property="FontWeight" Value="SemiBold" />
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="TabFace" Property="BorderBrush" Value="{StaticResource NoteFocusBrush}" />
+                                <Setter TargetName="TabFace" Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
                             </Trigger>
                             <Trigger Property="Tag" Value="Before">
                                 <Setter TargetName="InsertionMark" Property="Visibility" Value="Visible" />
@@ -92,7 +92,7 @@
                               ShadowDepth="2"
                               Direction="270"
                               Opacity="0.16"
-                              Color="#111827" />
+                              Color="{StaticResource PaperShadowColor}" />
         </Border.Effect>
 
         <Grid ClipToBounds="True">
@@ -222,7 +222,7 @@
             </Grid>
 
             <Border x:Name="TabDropCue" IsHitTestVisible="False" Visibility="Collapsed" CornerRadius="8"
-                    BorderBrush="{StaticResource NotePinnedBrush}" BorderThickness="2" />
+                    BorderBrush="{StaticResource PrimaryBrush}" BorderThickness="2" />
             <!-- Place hit targets over the painted note, not the transparent shadow margin. -->
             <Grid x:Name="WindowResizeHandles">
                 <Grid.Style>

@@ -16,6 +16,8 @@ Keep a reminder in view, pin an important note, or jump between notes from the k
 
 ### 0.8.0 preview · Group notes in tabs
 
+[Download the 0.8.0-preview.3 Windows x64 installer](https://github.com/ht7850142/DeskStickyNotes/releases/download/v0.8.0-preview.3/DeskStickyNotesSetup-0.8.0-preview.3-win-x64.exe)
+
 Grab a note by its title and drag it onto another note. Release when the border lights up to group them in one window. Drop on the desktop to move the note, or press **Esc** during the drag to cancel.
 
 Click a tab to switch notes and drag it left or right to reorder it. Drag a tab or the selected note’s title out of the window to detach it, or onto another note to join that group. Drag the empty part of the title bar to move the whole group.
@@ -25,6 +27,10 @@ To save a passage, select the text and drag it into the body of a note.
 Inside a note, **Ctrl+T** opens a new tab. **Ctrl+Tab** and **Ctrl+Shift+Tab** switch forward and back. The **+** at the left of the title bar creates an independent note. Groups, order and the selected tab are restored on startup.
 
 ![Three notes share one tabbed window in the Chinese interface](docs/images/note-tabs.png)
+
+Open the tabs button in the title bar and choose **Switch tab** to see the notes in this window. A check marks the current tab. The tab menu, right-click menus and toolbar popups share a paper surface and pine-green highlight.
+
+![The tab menu and its switcher, with a check beside the current note](docs/images/note-menus.png)
 
 ## AI-Assisted Development
 

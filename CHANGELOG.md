@@ -4,8 +4,10 @@ All notable changes to DeskStickyNotes are documented here.
 
 The project follows practical semantic versioning while it is pre-1.0. Breaking behavior may still change between minor versions.
 
-## [Unreleased]
+## [0.8.0-preview.3] - 2026-12-11
 
+- The tab menu, note and attachment menus, toolbar popups, tooltips and settings dropdown now share a paper surface and pine-green selection. The current tab has a checkmark, shortcuts stay visible, and long menus scroll.
+- Text fields, link and rename dialogs, text slice previews and confirmation prompts follow the same theme as Settings. The delete prompt identifies the note and opens with Cancel focused.
 - Drag a note's title onto another note and release when the border lights up to group them in one window. Drag a tab to reorder it or pull it out to open a separate window. The Tabs menu also offers grouping and detaching.
 - Use Ctrl+T to add a tab and Ctrl+Tab or Ctrl+Shift+Tab to switch. Each note keeps its editor, colour and pin preference. Groups, tab order and the selected note are restored on startup.
 

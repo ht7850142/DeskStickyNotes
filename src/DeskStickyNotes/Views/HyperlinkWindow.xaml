@@ -4,14 +4,13 @@
         Title="{DynamicResource HyperlinkDialogTitle}"
         Icon="/Assets/AppIcon.ico"
         Width="430"
-        Height="335"
+        SizeToContent="Height"
         MinWidth="360"
-        MinHeight="315"
         ResizeMode="NoResize"
         ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner"
-        Background="#F8FAFC">
-    <Grid Margin="20">
+        Background="{StaticResource SettingsSurfaceBrush}">
+    <Grid Margin="24">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -38,6 +37,7 @@
                        Foreground="{StaticResource TextSecondaryBrush}"
                        FontWeight="SemiBold" />
             <TextBox x:Name="DisplayTextBox"
+                     AutomationProperties.Name="{DynamicResource HyperlinkDialogText}"
                      Height="34"
                      Padding="9,5"
                      BorderBrush="{StaticResource PanelBorderBrush}"
@@ -52,6 +52,7 @@
                        Foreground="{StaticResource TextSecondaryBrush}"
                        FontWeight="SemiBold" />
             <TextBox x:Name="UrlTextBox"
+                     AutomationProperties.Name="{DynamicResource HyperlinkDialogUrl}"
                      Height="34"
                      Padding="9,5"
                      BorderBrush="{StaticResource PanelBorderBrush}"
@@ -64,8 +65,7 @@
                     HorizontalAlignment="Right"
                     Margin="0,20,0,0">
             <Button Content="{DynamicResource HyperlinkDialogCancel}"
-                    Style="{StaticResource SecondaryButtonStyle}"
-                    Click="Cancel_Click" />
+                    Style="{StaticResource SecondaryButtonStyle}" IsCancel="True" />
             <Button x:Name="InsertButton"
                     Content="{DynamicResource HyperlinkDialogOk}"
                     Style="{StaticResource PrimaryButtonStyle}"

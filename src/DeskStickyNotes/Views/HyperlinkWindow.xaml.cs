@@ -52,11 +52,6 @@ public partial class HyperlinkWindow : Window
         DialogResult = true;
     }
 
-    private void Cancel_Click(object sender, RoutedEventArgs e)
-    {
-        DialogResult = false;
-    }
-
     private void Input_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
     {
         UpdateInsertButton();

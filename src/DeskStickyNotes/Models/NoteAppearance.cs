@@ -23,8 +23,8 @@ public static class NoteAppearance
     public const double MaxBackgroundOpacity = 1.0;
     public const string DarkText = "#202124";
     public const string LightText = "#FFFFFF";
-    public const string DarkLink = "#155EEF";
-    public const string LightLink = "#93C5FD";
+    public const string DarkLink = "#345D50";
+    public const string LightLink = "#BCE5CC";
 
     public static double NormalizeOpacity(double opacity)
     {

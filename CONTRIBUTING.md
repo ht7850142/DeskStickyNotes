@@ -51,6 +51,8 @@ dotnet run --project tests/DeskStickyNotes.RegressionTests -c Release -- --rende
 
 The preview includes settings, the tray menu, and an interface overview. Use `--render-tabs artifacts/qa-tabs` for the compact and wide tabbed windows. Use `--render-press-assets artifacts/press-assets` for 2× captures of the sample notes, collapsed icon, tray, and localized settings.
 
+Use `--render-menus artifacts/qa-menus` to capture live menus from disposable sample notes. On an interactive Windows desktop, `--test-menu-input` checks opening, navigating and dismissing the tab menu with the keyboard.
+
 After editing the native vector icon master, regenerate the shipped icon assets:
 
 ```powershell
