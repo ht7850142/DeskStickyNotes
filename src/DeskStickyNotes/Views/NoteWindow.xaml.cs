@@ -19,6 +19,8 @@ public partial class NoteWindow : Window, IDesktopRecoverableNote
     private const int GwlExStyle = -20;
     private const long WsExToolWindow = 0x00000080L;
     private const long WsExAppWindow = 0x00040000L;
+    private const long WsExTransparent = 0x00000020L;
+    private const int WmMoving = 0x0216;
     private const int WmSysCommand = 0x0112;
     private const int WmSize = 0x0005;
     private const int WmShowWindow = 0x0018;
@@ -266,6 +268,12 @@ public partial class NoteWindow : Window, IDesktopRecoverableNote
                 e.Handled = true;
                 return;
             }
+            if (e.OriginalSource == NoteTitleText && ViewModel.ToModel().TabGroupId.HasValue)
+            {
+                BeginTabDrag(ViewModel, e.GetPosition(this), NoteTitleText);
+                e.Handled = true;
+                return;
+            }
             _isTitleMouseDown = true;
             _titleMouseDownPoint = e.GetPosition(this);
             if (sender is UIElement element)
@@ -305,15 +313,7 @@ public partial class NoteWindow : Window, IDesktopRecoverableNote
             RestoreMaximizedWindowForDrag(position);
         }
 
-        try
-        {
-            DragMove();
-        }
-        catch
-        {
-            // DragMove can throw if mouse capture has already changed.
-        }
-
+        DragWindowByTitle();
         e.Handled = true;
     }
 
@@ -768,6 +768,8 @@ public partial class NoteWindow : Window, IDesktopRecoverableNote
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
+        if (msg == WmMoving && _trackingTitleDrag) UpdateTitleDropTarget();
+
         if (msg is WmDisplayChange or WmDpiChanged)
         {
             _windowResizeThumb?.CancelDrag();
@@ -1024,6 +1026,15 @@ public partial class NoteWindow : Window, IDesktopRecoverableNote
 
         [DllImport("user32.dll")]
         internal static extern bool GetCursorPos(out NativePoint lpPoint);
+
+        [DllImport("user32.dll")]
+        internal static extern IntPtr WindowFromPoint(NativePoint point);
+
+        [DllImport("user32.dll")]
+        internal static extern IntPtr GetAncestor(IntPtr hwnd, uint flags);
+
+        [DllImport("user32.dll")]
+        internal static extern short GetAsyncKeyState(int virtualKey);
 
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         private static extern int GetClassName(IntPtr hWnd, StringBuilder lpClassName, int nMaxCount);

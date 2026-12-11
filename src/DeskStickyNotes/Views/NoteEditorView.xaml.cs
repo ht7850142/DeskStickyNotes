@@ -774,12 +774,12 @@ public partial class NoteEditorView : System.Windows.Controls.UserControl
 
     private void Editor_PreviewDragEnter(object sender, System.Windows.DragEventArgs e)
     {
-        UpdateTextFileDragState(e);
+        UpdateEditorDragState(e);
     }
 
     private void Editor_PreviewDragOver(object sender, System.Windows.DragEventArgs e)
     {
-        UpdateTextFileDragState(e);
+        UpdateEditorDragState(e);
     }
 
     private void Editor_PreviewDragLeave(object sender, System.Windows.DragEventArgs e)
@@ -796,21 +796,42 @@ public partial class NoteEditorView : System.Windows.Controls.UserControl
     private async void Editor_PreviewDrop(object sender, System.Windows.DragEventArgs e)
     {
         TextFileDropOverlay.Visibility = Visibility.Collapsed;
-        if (!TryGetFilePaths(e.Data, out var paths))
+        if (TryGetFilePaths(e.Data, out var paths))
         {
+            e.Handled = true;
+            var position = Editor.GetPositionFromPoint(e.GetPosition(Editor), snapToText: true);
+            await ImportTextFilesAsync(paths, position);
             return;
         }
-
-        e.Handled = true;
-        var insertionPosition = Editor.GetPositionFromPoint(e.GetPosition(Editor), snapToText: true);
-        await ImportTextFilesAsync(paths, insertionPosition);
+        if (CanCopyPlainText(e) && e.Data.GetData(System.Windows.DataFormats.UnicodeText) is string { Length: > 0 } text)
+        {
+            var position = Editor.GetPositionFromPoint(e.GetPosition(Editor), snapToText: true) ?? Editor.CaretPosition;
+            var inserted = new TextRange(position, position) { Text = text };
+            Editor.CaretPosition = inserted.End;
+            Editor.Focus();
+            e.Effects = System.Windows.DragDropEffects.Copy;
+            e.Handled = true;
+        }
     }
 
-    private void UpdateTextFileDragState(System.Windows.DragEventArgs e)
+    private static bool CanCopyPlainText(System.Windows.DragEventArgs e) =>
+        (e.AllowedEffects & System.Windows.DragDropEffects.Copy) != 0 &&
+        e.Data.GetDataPresent(System.Windows.DataFormats.UnicodeText) &&
+        !e.Data.GetDataPresent(System.Windows.DataFormats.Bitmap) &&
+        !e.Data.GetDataPresent(System.Windows.DataFormats.Xaml, autoConvert: false) &&
+        !e.Data.GetDataPresent(System.Windows.DataFormats.XamlPackage, autoConvert: false) &&
+        !e.Data.GetDataPresent(System.Windows.DataFormats.Rtf, autoConvert: false);
+
+    private void UpdateEditorDragState(System.Windows.DragEventArgs e)
     {
         if (!TryGetFilePaths(e.Data, out var paths))
         {
             TextFileDropOverlay.Visibility = Visibility.Collapsed;
+            if (CanCopyPlainText(e))
+            {
+                e.Effects = System.Windows.DragDropEffects.Copy;
+                e.Handled = true;
+            }
             return;
         }
 

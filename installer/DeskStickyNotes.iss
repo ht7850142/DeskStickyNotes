@@ -24,7 +24,7 @@
 #define RuntimeInstallerName "windowsdesktop-runtime-" + RuntimeVersion + "-win-x64.exe"
 #define MyAppName "DeskStickyNotes"
 #ifndef MyAppVersion
-#define MyAppVersion "0.8.0"
+#define MyAppVersion "0.8.0-preview.2"
 #endif
 #define MyAppPublisher "DeskStickyNotes"
 #define MyAppExeName "DeskStickyNotes.exe"
@@ -33,7 +33,9 @@
 AppId={{9D24621B-6C35-47C9-B08F-B598C7AFC54D}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
-VersionInfoVersion={#MyAppVersion}
+VersionInfoVersion={#GetVersionNumbersString(AddBackslash(SourceDir) + MyAppExeName)}
+VersionInfoTextVersion={#MyAppVersion}
+VersionInfoProductTextVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
 DefaultDirName={localappdata}\Programs\{#MyAppName}
 DefaultGroupName={#MyAppName}

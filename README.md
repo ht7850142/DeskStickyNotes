@@ -16,7 +16,11 @@ Keep a reminder in view, pin an important note, or jump between notes from the k
 
 ### 0.8.0 preview · Group notes in tabs
 
-Click **Tabs** beside the color button, choose **Move tab to window**, then pick another note. You can also drag the Tabs button onto another note. Click a tab to read it, drag it along the strip to reorder it, or drag it out to open a separate window. **Move tab to its own window** also detaches it.
+Grab a note by its title and drag it onto another note. Release when the border lights up to group them in one window. Drop on the desktop to move the note, or press **Esc** during the drag to cancel.
+
+Click a tab to switch notes and drag it left or right to reorder it. Drag a tab or the selected note’s title out of the window to detach it, or onto another note to join that group. Drag the empty part of the title bar to move the whole group.
+
+To save a passage, select the text and drag it into the body of a note.
 
 Inside a note, **Ctrl+T** opens a new tab. **Ctrl+Tab** and **Ctrl+Shift+Tab** switch forward and back. The **+** at the left of the title bar creates an independent note. Groups, order and the selected tab are restored on startup.
 

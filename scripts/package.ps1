@@ -20,7 +20,7 @@ $installerScript = Join-Path $root "installer\DeskStickyNotes.iss"
 $publishRoot = [IO.Path]::GetFullPath((Join-Path $root "artifacts\publish"))
 [xml]$projectMetadata = Get-Content -LiteralPath $project -Raw
 $appVersion = @($projectMetadata.Project.PropertyGroup.Version | Where-Object { $_ })[0]
-if ($appVersion -notmatch '^\d+\.\d+\.\d+$') {
+if ($appVersion -notmatch '^\d+\.\d+\.\d+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?$') {
     throw "Invalid release version in $project"
 }
 $runtimeVersion = "8.0.31"

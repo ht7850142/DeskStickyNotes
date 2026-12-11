@@ -103,7 +103,7 @@
 
     <sys:String x:Key="TipResizeNote">拖动便签边缘或四角调整大小</sys:String>
     <sys:String x:Key="RenameNoteTitle">重命名便签</sys:String>
-    <sys:String x:Key="RenameNoteHint">拖动可移动 · 双击或按 F2 可改名</sys:String>
+    <sys:String x:Key="RenameNoteHint">拖到另一张便签上合并 · 双击或按 F2 改名</sys:String>
     <sys:String x:Key="RenameNoteDescription">为此便签设置名称，最多 80 个字符。留空可恢复默认名称。</sys:String>
     <sys:String x:Key="RenameNoteLabel">便签名称</sys:String>
     <sys:String x:Key="SettingsTitle">设置</sys:String>

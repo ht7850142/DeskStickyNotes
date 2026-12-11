@@ -9,8 +9,7 @@ using Forms = System.Windows.Forms;
 
 internal static partial class Program
 {
-    // Opt-in on an interactive Windows desktop. Only the two disposable note windows
-    // and the blank drop target receive input; the regular CI suite never moves the pointer.
+    // Opt-in on an interactive Windows desktop. Input stays on disposable sample windows.
     private static int NativeTabInput()
     {
         var work = SystemParameters.WorkArea;
@@ -24,9 +23,37 @@ internal static partial class Program
         var background = new Window { Title = "Tab drop test", Left = left.Left, Top = left.Top, Width = 300, Height = 190, ShowInTaskbar = false, Topmost = true };
         try
         {
+            var origin = new Point(left.Left, left.Top);
+            var destination = new Point(right.Left, right.Top);
+            var title = (FrameworkElement)left.FindName("NoteTitleText");
+            var cue = (FrameworkElement)right.FindName("TabDropCue");
+            var offeredMerge = false;
+            cue.IsVisibleChanged += (_, _) => offeredMerge |= cue.IsVisible;
+            background.Left = right.Left;
+            background.Top = right.Top;
+            background.Show();
             left.Activate();
-            DragBetween((FrameworkElement)left.FindName("TabMenuButton"), (FrameworkElement)right.FindName("NoteHeader"));
-            Assert(session.Windows.Values.Distinct().Count() == 1 && right.ViewModel == alpha, "Dragging a standalone note did not join the destination.");
+            DragBetween(title, background);
+            Assert(session.Windows.Values.Distinct().Count() == 2 && !offeredMerge && Math.Abs(left.Left - origin.X) > 20,
+                "A regular window move grouped a note through a covering window or failed to move it.");
+            left.Left = origin.X;
+            left.Top = origin.Y;
+            background.Hide();
+            right.Left = origin.X;
+            right.Top = origin.Y;
+            left.Activate();
+            DragBetween(title, (FrameworkElement)left.FindName("NoteHeader"), targetFraction: 0.55);
+            Assert(session.Windows.Values.Distinct().Count() == 2 && !offeredMerge, "Moving two already overlapping notes slightly merged them.");
+            right.Left = destination.X;
+            right.Top = destination.Y;
+            left.Left = origin.X;
+            left.Top = origin.Y;
+            DragBetween(title, right.DocumentView.Editor, cancel: true);
+            Assert(offeredMerge && !cue.IsVisible && session.Windows.Values.Distinct().Count() == 2,
+                "The title drag did not preview a merge or grouped the notes after Escape.");
+            DragBetween(title, right.DocumentView.Editor);
+            Assert(session.Windows.Values.Distinct().Count() == 1 && right.ViewModel == alpha, "Dragging the note title onto another note did not merge them.");
+            Equal(destination, new Point(right.Left, right.Top));
             Assert(right.IsActive && right.DocumentView.Editor.IsKeyboardFocusWithin, "Dropped note did not receive keyboard focus.");
             void Press(params byte[] keys)
             {
@@ -51,13 +78,50 @@ internal static partial class Program
             TabItem Tab(object note) => (TabItem)tabs.ItemContainerGenerator.ContainerFromItem(note);
             DragBetween(Tab(third), Tab(beta), targetFraction: 0.15);
             Assert(tabs.Items[0] == third && right.ViewModel == third, "Dragging a tab did not reorder it.");
+            background.Left = origin.X;
+            background.Top = origin.Y;
             background.Show();
             right.Activate();
             DragBetween(Tab(third), (FrameworkElement)background, cancel: true);
             Assert(session.Windows[third.Id] == right, "Escape detached a cancelled drag.");
             DragBetween(Tab(third), (FrameworkElement)background);
             Assert(session.Windows[third.Id] != right && session.Windows[third.Id].IsVisible && right.IsVisible, "Dropping outside did not detach the tab.");
-            Console.WriteLine("PASS Native mouse dock, reorder, cancel and tear-off; Ctrl+T, Ctrl+Tab and Ctrl+Shift+Tab.");
+            var detached = session.Windows[third.Id];
+            background.Hide();
+            DragBetween((FrameworkElement)detached.FindName("NoteTitleText"), Tab(beta), targetFraction: 0.2);
+            Assert(session.Windows[third.Id] == right && tabs.Items[0] == third,
+                $"Title drop before Beta: merged={session.Windows[third.Id] == right}, tabs={string.Join(", ", tabs.Items.Cast<DeskStickyNotes.ViewModels.NoteViewModel>().Select(n => n.TabLabel))}.");
+            background.Show();
+            DragBetween((FrameworkElement)right.FindName("NoteTitleText"), background);
+            Assert(session.Windows[third.Id] != right && tabs.Items.Count == 2, "Dragging the selected note title moved the entire group.");
+
+            const string excerpt = "拖入正文的选中文字";
+            var source = new System.Windows.Controls.TextBox
+            {
+                Text = excerpt, IsReadOnly = true, TextAlignment = TextAlignment.Center,
+                VerticalContentAlignment = VerticalAlignment.Center
+            };
+            background.Content = source;
+            background.Activate();
+            source.Focus();
+            source.SelectAll();
+            // A browser offers its selection to OLE as a copy. A text box's built-in
+            // gesture can collapse the selection or ask the destination to move the text.
+            source.PreviewMouseLeftButtonDown += (_, e) => e.Handled = true;
+            var copied = false;
+            source.PreviewMouseMove += (_, e) =>
+            {
+                if (e.LeftButton != System.Windows.Input.MouseButtonState.Pressed || source.SelectionLength == 0) return;
+                var data = new System.Windows.DataObject(System.Windows.DataFormats.UnicodeText, source.SelectedText);
+                copied = System.Windows.DragDrop.DoDragDrop(source, data, System.Windows.DragDropEffects.Copy) == System.Windows.DragDropEffects.Copy;
+                e.Handled = true;
+            };
+            DragBetween(source, right.DocumentView.Editor);
+            Assert(copied && right.ViewModel.TextContent.Contains(excerpt) && source.Text == excerpt && tabs.Items.Count == 2,
+                $"Selected text drop: copy={copied}, editor={right.ViewModel.TextContent}, tabs={tabs.Items.Count}.");
+            right.DocumentView.Editor.Undo();
+            Assert(!right.ViewModel.TextContent.Contains(excerpt), "The text drop could not be undone in one step.");
+            Console.WriteLine("PASS Title drag to move, preview, cancel, merge and insert; tab reorder and tear-off; selected text drop; tab shortcuts.");
             return 0;
         }
         finally { background.Close(); Forms.Cursor.Position = previousPointer; }
@@ -70,10 +134,13 @@ internal static partial class Program
         var start = from.PointToScreen(new Point(from.ActualWidth / 2, from.ActualHeight / 2));
         var end = to.PointToScreen(new Point(to.ActualWidth * targetFraction, to.ActualHeight / 2));
         static System.Drawing.Point Pixel(Point p) => new((int)Math.Round(p.X), (int)Math.Round(p.Y));
-        foreach (var point in new[] { start, end })
+        foreach (var (element, point) in new[] { (from, start), (to, end) })
         {
-            GetWindowThreadProcessId(WindowFromPoint(Pixel(point)), out var process);
-            Assert(process == Environment.ProcessId, "Another app covers the test surface.");
+            var hit = WindowFromPoint(Pixel(point));
+            GetWindowThreadProcessId(hit, out var process);
+            var window = element as Window ?? Window.GetWindow(element);
+            Assert(process == Environment.ProcessId && GetAncestor(hit, 2) == new System.Windows.Interop.WindowInteropHelper(window).Handle,
+                $"Another window covers the test surface {element.Name} in {window.Title}.");
         }
         var gesture = Task.Run(() =>
         {
@@ -105,6 +172,7 @@ internal static partial class Program
     }
 
     [DllImport("user32.dll")] private static extern IntPtr WindowFromPoint(System.Drawing.Point point);
+    [DllImport("user32.dll")] private static extern IntPtr GetAncestor(IntPtr hwnd, uint flags);
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out int process);
     [DllImport("user32.dll")] private static extern void mouse_event(uint flags, uint x, uint y, uint data, UIntPtr extra);
     [DllImport("user32.dll")] private static extern void keybd_event(byte key, byte scan, uint flags, UIntPtr extra);

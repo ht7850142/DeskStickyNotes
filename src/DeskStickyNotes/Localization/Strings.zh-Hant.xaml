@@ -99,7 +99,7 @@
     <sys:String x:Key="ButtonClose">關閉</sys:String>
     <sys:String x:Key="TipResizeNote">拖曳便箋邊緣或角落以調整大小</sys:String>
     <sys:String x:Key="RenameNoteTitle">重新命名便箋</sys:String>
-    <sys:String x:Key="RenameNoteHint">拖曳以移動 · 按兩下或按 F2 以重新命名</sys:String>
+    <sys:String x:Key="RenameNoteHint">拖到另一張便箋上即可合併 · 按兩下或按 F2 重新命名</sys:String>
     <sys:String x:Key="RenameNoteDescription">為便箋設定名稱，最多 80 個字元。留白可還原預設名稱。</sys:String>
     <sys:String x:Key="RenameNoteLabel">便箋名稱</sys:String>
     <sys:String x:Key="SettingsTitle">設定</sys:String>

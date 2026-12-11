@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Interop;
 using DeskStickyNotes.Models;
 using DeskStickyNotes.Services;
 using DeskStickyNotes.ViewModels;
@@ -19,7 +20,11 @@ public partial class NoteWindow
     private NoteViewModel? _dragCandidate;
     private Point _dragOrigin;
     private TabItem? _insertionTab;
-    private TabItem? _capturedTab;
+    private UIElement? _capturedDragHandle;
+    private bool _trackingTitleDrag;
+    private NoteWindow? _titleDropTarget;
+    private NoteWindow? _coveredAtDragStart;
+    private Rect _originalPaperBounds;
     private double ExpandedMinimumHeight => NoteModel.MinHeight + (TabStrip.Visibility == Visibility.Visible ? TabStrip.Height : 0);
 
     internal void SelectEditor(NoteViewModel note, NoteEditorView editor)
@@ -151,7 +156,7 @@ public partial class NoteWindow
         ToolTip = note.TabLabel
     };
 
-    private TabItem? TabAt(object source) => source is DependencyObject child
+    private TabItem? TabAt(object? source) => source is DependencyObject child
         ? ItemsControl.ContainerFromElement(NoteTabs, child) as TabItem : null;
 
     private void NoteTabs_RightClick(object sender, MouseButtonEventArgs e)
@@ -169,16 +174,21 @@ public partial class NoteWindow
     private void NoteTabs_PreviewMouseDown(object sender, MouseButtonEventArgs e)
     {
         var tab = TabAt(e.OriginalSource);
-        _dragCandidate = sender == TabMenuButton ? ViewModel : tab?.DataContext as NoteViewModel;
-        _dragOrigin = e.GetPosition(this);
-        if (tab is not null && Mouse.Capture(tab, CaptureMode.SubTree)) _capturedTab = tab;
+        BeginTabDrag(sender == TabMenuButton ? ViewModel : tab?.DataContext as NoteViewModel, e.GetPosition(this), tab);
+    }
+
+    private void BeginTabDrag(NoteViewModel? note, Point origin, UIElement? handle)
+    {
+        _dragCandidate = note;
+        _dragOrigin = origin;
+        if (handle is not null && Mouse.Capture(handle, CaptureMode.SubTree)) _capturedDragHandle = handle;
     }
 
     private void Window_TabMouseUp(object sender, MouseButtonEventArgs e)
     {
         _dragCandidate = null;
-        if (_capturedTab?.IsMouseCaptured == true) _capturedTab.ReleaseMouseCapture();
-        _capturedTab = null;
+        if (_capturedDragHandle?.IsMouseCaptured == true) _capturedDragHandle.ReleaseMouseCapture();
+        _capturedDragHandle = null;
     }
 
     private void NoteTabs_MouseMove(object sender, System.Windows.Input.MouseEventArgs e)
@@ -195,7 +205,7 @@ public partial class NoteWindow
         try
         {
             Mouse.Capture(null);
-            _capturedTab = null;
+            _capturedDragHandle = null;
             var data = new System.Windows.DataObject(TabDragFormat, note.Id.ToString("D"));
             var effect = System.Windows.DragDrop.DoDragDrop(this, data, DragDropEffects.Move);
             if (effect == DragDropEffects.None && !cancelled && note.ToModel().TabGroupId.HasValue && IsVisible)
@@ -214,17 +224,118 @@ public partial class NoteWindow
         e.Data.GetDataPresent(TabDragFormat) && e.Data.GetData(TabDragFormat) is string value && Guid.TryParse(value, out var id)
             ? App.Current.FindTab(id) : null;
 
+    private void DragWindowByTitle()
+    {
+        bool MoveWindow()
+        {
+            try { DragMove(); return true; }
+            catch (InvalidOperationException) { return false; } // The button was released before the native move started.
+        }
+
+        var handle = _hwndSource?.Handle ?? IntPtr.Zero;
+        if (ViewModel.ToModel().TabGroupId.HasValue || handle == IntPtr.Zero)
+        {
+            MoveWindow();
+            return;
+        }
+
+        // Windows moves the actual note. Let hit-testing see the window underneath it.
+        var style = NativeMethods.GetWindowLongPtr(handle, GwlExStyle).ToInt64();
+        NativeMethods.SetWindowLongPtr(handle, GwlExStyle, new IntPtr(style | WsExTransparent));
+        NoteWindow? destination = null;
+        NativePoint dropPoint = default;
+        try
+        {
+            _originalPaperBounds = new Rect(WindowChrome.PointToScreen(new Point()),
+                WindowChrome.PointToScreen(new Point(WindowChrome.ActualWidth, WindowChrome.ActualHeight)));
+            var origin = PointToScreen(_titleMouseDownPoint);
+            _coveredAtDragStart = NoteUnderPoint(new NativePoint((int)Math.Round(origin.X), (int)Math.Round(origin.Y)));
+            _trackingTitleDrag = true;
+            const int leftMouseButton = 0x01;
+            if (MoveWindow() && NativeMethods.GetAsyncKeyState(leftMouseButton) >= 0)
+                destination = FindTitleDropTarget(out dropPoint);
+        }
+        finally
+        {
+            _trackingTitleDrag = false;
+            _coveredAtDragStart = null;
+            SetTitleDropTarget(null);
+            var currentStyle = NativeMethods.GetWindowLongPtr(handle, GwlExStyle).ToInt64();
+            NativeMethods.SetWindowLongPtr(handle, GwlExStyle, new IntPtr((currentStyle & ~WsExTransparent) | (style & WsExTransparent)));
+        }
+        if (destination is not null)
+        {
+            var point = destination.PointFromScreen(new Point(dropPoint.X, dropPoint.Y));
+            var (item, before) = destination.TabDropPosition(point);
+            destination.DropTab(ViewModel, item, before);
+        }
+    }
+
+    private NoteWindow? FindTitleDropTarget(out NativePoint point)
+    {
+        if (!NativeMethods.GetCursorPos(out point)) return null;
+        var target = NoteUnderPoint(point);
+        // A slight move over a note that was already covered should just reposition the window.
+        if (target is not null && target == _coveredAtDragStart && _originalPaperBounds.Contains(point.X, point.Y)) return null;
+        _coveredAtDragStart = null;
+        return target;
+    }
+
+    private NoteWindow? NoteUnderPoint(NativePoint point)
+    {
+        const uint rootAncestor = 2;
+        var root = NativeMethods.GetAncestor(NativeMethods.WindowFromPoint(point), rootAncestor);
+        if (root == IntPtr.Zero || HwndSource.FromHwnd(root)?.RootVisual is not NoteWindow window ||
+            window == this || !window.IsVisible || !window.IsEnabled) return null;
+        var onPaper = window.WindowChrome.PointFromScreen(new Point(point.X, point.Y));
+        return new Rect(window.WindowChrome.RenderSize).Contains(onPaper) ? window : null;
+    }
+
+    private void UpdateTitleDropTarget()
+    {
+        var target = FindTitleDropTarget(out var point);
+        SetTitleDropTarget(target);
+        if (target is not null)
+        {
+            var (item, before) = target.TabDropPosition(target.PointFromScreen(new Point(point.X, point.Y)));
+            target.ShowTabDropCue(ViewModel, item, before);
+        }
+    }
+
+    private (TabItem? Item, bool Before) TabDropPosition(Point point)
+    {
+        var onStrip = TranslatePoint(point, NoteTabs);
+        if (!NoteTabs.IsVisible || !new Rect(NoteTabs.RenderSize).Contains(onStrip)) return (null, false);
+        var hit = System.Windows.Media.VisualTreeHelper.HitTest(NoteTabs, onStrip)?.VisualHit;
+        var item = TabAt(hit);
+        return (item, item is not null && NoteTabs.TranslatePoint(onStrip, item).X < item.ActualWidth / 2);
+    }
+
+    private void SetTitleDropTarget(NoteWindow? target)
+    {
+        if (_titleDropTarget == target) return;
+        _titleDropTarget?.ClearTabDropCue();
+        _titleDropTarget = target;
+        TabDropCue.Visibility = target is null ? Visibility.Collapsed : Visibility.Visible;
+        WindowChrome.Opacity = target is null ? 1 : 0.75;
+    }
+
     private void Window_TabDragOver(object sender, DragEventArgs e)
     {
         if (DraggedTab(e) is not { } source) return;
         var item = TabAt(e.OriginalSource);
+        ShowTabDropCue(source, item, item is not null && e.GetPosition(item).X < item.ActualWidth / 2);
+        e.Effects = DragDropEffects.Move;
+        e.Handled = true;
+    }
+
+    private void ShowTabDropCue(NoteViewModel source, TabItem? item, bool before)
+    {
         if (_insertionTab != item) ClearTabDropCue();
         _insertionTab = item;
         if (item is not null && item.DataContext != source)
-            item.Tag = e.GetPosition(item).X < item.ActualWidth / 2 ? "Before" : "After";
+            item.Tag = before ? "Before" : "After";
         TabDropCue.Visibility = NoteTabs.Items.Contains(source) ? Visibility.Collapsed : Visibility.Visible;
-        e.Effects = DragDropEffects.Move;
-        e.Handled = true;
     }
 
     private void Window_TabDragLeave(object sender, DragEventArgs e)
@@ -242,12 +353,16 @@ public partial class NoteWindow
     private void Window_TabDrop(object sender, DragEventArgs e)
     {
         if (DraggedTab(e) is not { } source) return;
-        var item = TabAt(e.OriginalSource);
-        var target = item?.DataContext as NoteViewModel ?? ViewModel;
-        var before = item is not null && e.GetPosition(item).X < item.ActualWidth / 2;
-        ClearTabDropCue();
         e.Effects = DragDropEffects.Move;
         e.Handled = true;
+        var item = TabAt(e.OriginalSource);
+        DropTab(source, item, item is not null && e.GetPosition(item).X < item.ActualWidth / 2);
+    }
+
+    private void DropTab(NoteViewModel source, TabItem? item, bool before)
+    {
+        var target = item?.DataContext as NoteViewModel ?? ViewModel;
+        ClearTabDropCue();
         App.Current.MoveTab(source, target, before);
     }
 }

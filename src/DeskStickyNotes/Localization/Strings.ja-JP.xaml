@@ -99,7 +99,7 @@
     <sys:String x:Key="ButtonClose">閉じる</sys:String>
     <sys:String x:Key="TipResizeNote">付箋の端や角をドラッグしてサイズ変更</sys:String>
     <sys:String x:Key="RenameNoteTitle">付箋の名前を変更</sys:String>
-    <sys:String x:Key="RenameNoteHint">ドラッグで移動 · ダブルクリックまたは F2 で名前を変更</sys:String>
+    <sys:String x:Key="RenameNoteHint">別の付箋にドラッグしてまとめる · ダブルクリックまたは F2 で名前を変更</sys:String>
     <sys:String x:Key="RenameNoteDescription">付箋の名前を入力します（80 文字まで）。空欄にすると既定の名前に戻ります。</sys:String>
     <sys:String x:Key="RenameNoteLabel">付箋の名前</sys:String>
     <sys:String x:Key="SettingsTitle">設定</sys:String>

@@ -103,7 +103,7 @@
 
     <sys:String x:Key="TipResizeNote">Drag an edge or corner to resize the note</sys:String>
     <sys:String x:Key="RenameNoteTitle">Rename note</sys:String>
-    <sys:String x:Key="RenameNoteHint">Drag to move · double-click or press F2 to rename</sys:String>
+    <sys:String x:Key="RenameNoteHint">Drag onto another note to group them · Double-click or press F2 to rename</sys:String>
     <sys:String x:Key="RenameNoteDescription">Give this note a name (up to 80 characters). Leave it blank to restore the default name.</sys:String>
     <sys:String x:Key="RenameNoteLabel">Note name</sys:String>
     <sys:String x:Key="SettingsTitle">Settings</sys:String>

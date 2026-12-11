@@ -99,7 +99,7 @@
     <sys:String x:Key="ButtonClose">Fechar</sys:String>
     <sys:String x:Key="TipResizeNote">Arraste uma margem ou um canto para redimensionar a nota</sys:String>
     <sys:String x:Key="RenameNoteTitle">Mudar o nome da nota</sys:String>
-    <sys:String x:Key="RenameNoteHint">Arraste para mover · duplo clique ou F2 para mudar o nome</sys:String>
+    <sys:String x:Key="RenameNoteHint">Arraste para outra nota para as agrupar · Duplo clique ou F2 para mudar o nome</sys:String>
     <sys:String x:Key="RenameNoteDescription">Dê um nome a esta nota (até 80 carateres). Deixe em branco para repor o nome predefinido.</sys:String>
     <sys:String x:Key="RenameNoteLabel">Nome da nota</sys:String>
     <sys:String x:Key="SettingsTitle">Definições</sys:String>
