@@ -4,6 +4,13 @@ All notable changes to DeskStickyNotes are documented here.
 
 The project follows practical semantic versioning while it is pre-1.0. Breaking behavior may still change between minor versions.
 
+## [0.8.0] - 2026-12-12
+
+- Drag a note title onto another note to group them in tabs. Drag tabs to reorder them or move them out into independent windows. Press Ctrl+T to add a tab and Ctrl+Tab or Ctrl+Shift+Tab to switch. Reopening the app restores groups, tab order, and the selected note.
+- Drag selected text into a note to capture it alongside existing content. Undo removes the insertion in one step.
+- Use matching paper-style tab menus, context menus, settings panels, and dialogs. The tray explains when clicking an entry will switch to another tab.
+- Keep edits in memory and retry when saving fails. Preserve damaged local data files at startup, show their backup paths, and repair duplicate note IDs while retaining each note's content.
+
 ## [0.8.0-preview.4] - 2026-12-12
 
 - Keep edits in memory and retry when local storage cannot be written. Preserve damaged data files and show where to find them at startup.

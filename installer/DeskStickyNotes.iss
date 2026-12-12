@@ -23,7 +23,7 @@
 #endif
 #define MyAppName "DeskStickyNotes"
 #ifndef MyAppVersion
-#define MyAppVersion "0.8.0-preview.4"
+#define MyAppVersion "0.8.0"
 #endif
 #define MyAppPublisher "DeskStickyNotes"
 #define MyAppExeName "DeskStickyNotes.exe"

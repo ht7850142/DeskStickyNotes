@@ -6,17 +6,15 @@ Keep a reminder in view, pin an important note, or jump between notes from the k
 
 中文文档: [README.zh-CN.md](README.zh-CN.md)
 
-**Version 0.7.1** adds the GitHub repository address to **Settings → About**. Click the address to open the project in your default browser.
+**Version 0.8.0** groups notes in tabs. Drag a note's title onto another note to put them in one window. Pull a tab out to open it on its own. Local saves retry after a write failure, and damaged data files are preserved for recovery.
+
+[Download the Windows x64 installer](https://github.com/ht7850142/DeskStickyNotes/releases/download/v0.8.0/DeskStickyNotesSetup-0.8.0-runtime.exe) · [Download the portable ZIP](https://github.com/ht7850142/DeskStickyNotes/releases/download/v0.8.0/DeskStickyNotes-portable-0.8.0-win-x64-runtime.zip) · [Changelog](CHANGELOG.md)
 
 - Press `Ctrl+Alt+P` in another app to open your last note on top, with the cursor ready to type. Press it again while editing to unpin.
 - Right-click the tray icon and choose **Pin notes by name** to select a note. Use **Pin all notes** or `Ctrl+Alt+Shift+P` to toggle the whole set. Hidden and minimized notes keep their visibility.
-- Right-click the title bar, note text, or collapsed icon for the same pin controls. All four global shortcuts can be changed or cleared in Settings.
+- Right-click the title bar, note text, or collapsed icon for the same pin controls. All four global shortcuts can be changed or cleared in Settings. Open **Settings → About** for the project's GitHub repository.
 
-[Download 0.7.1](https://github.com/ht7850142/DeskStickyNotes/releases/tag/v0.7.1) · [Changelog](CHANGELOG.md)
-
-### 0.8.0 preview · Group notes in tabs
-
-[Download the 0.8.0-preview.4 Windows x64 installer](https://github.com/ht7850142/DeskStickyNotes/releases/download/v0.8.0-preview.4/DeskStickyNotesSetup-0.8.0-preview.4-self-contained.exe)
+### Group notes in tabs
 
 Grab a note by its title and drag it onto another note. Release when the border lights up to group them in one window. Drop on the desktop to move the note, or press **Esc** during the drag to cancel.
 
@@ -118,9 +116,7 @@ Choose **Auto**, **简体中文**, **繁體中文**, **English**, **Français**,
 
 ## Download
 
-For end users, download [DeskStickyNotes 0.7.1 from GitHub Releases](https://github.com/ht7850142/DeskStickyNotes/releases/tag/v0.7.1).
-
-Recommended: [installer with the .NET Desktop Runtime included](https://github.com/ht7850142/DeskStickyNotes/releases/download/v0.7.1/DeskStickyNotesSetup-0.7.1-runtime.exe). For a build without installation, choose the [self-contained portable ZIP](https://github.com/ht7850142/DeskStickyNotes/releases/download/v0.7.1/DeskStickyNotes-portable-0.7.1-win-x64-runtime.zip).
+The release page provides four Windows x64 packages and their SHA-256 checksums. [DeskStickyNotes 0.8.0 on GitHub Releases](https://github.com/ht7850142/DeskStickyNotes/releases/tag/v0.8.0)
 
 | Package | Use when |
 | --- | --- |
@@ -140,13 +136,13 @@ Exit the previous version from the tray before upgrading, then install over it. 
 
 ## Interface Preview
 
-These images render the compiled 0.7.1 controls with sample notes. They contain no personal note data.
+These images show the compiled controls with sample notes.
 
 For release images and distribution channels, see the [publishing guide](docs/PUBLISHING.md).
 
 ### Notes, Settings, And Tray
 
-![DeskStickyNotes 0.7.1 overview showing a paper-style note, grouped settings, global shortcuts, and tray menu](docs/images/interface-overview.png)
+![DeskStickyNotes overview showing a paper-style note, grouped settings, global shortcuts, and tray menu](docs/images/interface-overview.png)
 
 ### Note Window
 

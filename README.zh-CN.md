@@ -6,17 +6,15 @@ DeskStickyNotes 是一个轻量、开源的 Windows 10/11 x64 桌面便签工具
 
 English: [README.md](README.md)
 
-**0.7.1 版**在**设置 → 关于**中显示 GitHub 项目地址。点击地址，即可用默认浏览器打开项目。
+**0.8.0 正式版**支持把多张便签合到一个窗口，用页签切换。拖动标题即可合并，拖出页签即可拆开。写入失败时会自动重试，损坏的数据文件会保留供恢复。
+
+[下载 Windows x64 安装包](https://github.com/ht7850142/DeskStickyNotes/releases/download/v0.8.0/DeskStickyNotesSetup-0.8.0-runtime.exe) · [下载绿色版 ZIP](https://github.com/ht7850142/DeskStickyNotes/releases/download/v0.8.0/DeskStickyNotes-portable-0.8.0-win-x64-runtime.zip) · [完整更新记录](CHANGELOG.md)
 
 - 在其他应用中按 `Ctrl+Alt+P`，上次使用的便签会置顶并回到输入状态。在正文中再按一次即可取消置顶。
 - 右键托盘图标，选择 **按名称置顶便签**，即可指定一张。选择 **置顶全部便签** 或按 `Ctrl+Alt+Shift+P` 可切换所有便签的置顶状态。隐藏或最小化的便签会保持原来的显示状态。
-- 右键标题栏、正文或折叠图标也能置顶。四个全局快捷键都可以在设置中修改或清空。
+- 右键标题栏、正文或折叠图标也能置顶。四个全局快捷键都可以在设置中修改或清空。GitHub 项目地址在**设置 → 关于**中。
 
-[下载 0.7.1](https://github.com/ht7850142/DeskStickyNotes/releases/tag/v0.7.1) · [完整更新记录](CHANGELOG.md)
-
-### 0.8.0 预览版 · 把便签放在一起
-
-[下载 0.8.0-preview.4 Windows x64 安装包](https://github.com/ht7850142/DeskStickyNotes/releases/download/v0.8.0-preview.4/DeskStickyNotesSetup-0.8.0-preview.4-self-contained.exe)
+### 把便签放在一起
 
 按住一张便签的标题，拖到另一张便签上。看到边框亮起后松开，两张便签就会合在同一个窗口里。拖到桌面空白处可以移动便签，拖动中按 `Esc` 可以取消。
 
@@ -117,9 +115,7 @@ Windows 11 自带 Sticky Notes 更像普通应用窗口。DeskStickyNotes 的定
 
 ## 下载安装
 
-从 [GitHub Releases 下载 DeskStickyNotes 0.7.1](https://github.com/ht7850142/DeskStickyNotes/releases/tag/v0.7.1)。
-
-推荐使用[内置 .NET Desktop Runtime 的安装包](https://github.com/ht7850142/DeskStickyNotes/releases/download/v0.7.1/DeskStickyNotesSetup-0.7.1-runtime.exe)。不想安装时可选择[自包含绿色版 ZIP](https://github.com/ht7850142/DeskStickyNotes/releases/download/v0.7.1/DeskStickyNotes-portable-0.7.1-win-x64-runtime.zip)。
+发布页提供四个 Windows x64 程序包和 SHA-256 校验清单。[GitHub Releases 上的 DeskStickyNotes 0.8.0](https://github.com/ht7850142/DeskStickyNotes/releases/tag/v0.8.0)
 
 | 包 | 适合场景 |
 | --- | --- |
@@ -139,13 +135,13 @@ Windows 11 自带 Sticky Notes 更像普通应用窗口。DeskStickyNotes 的定
 
 ## 界面预览
 
-以下图片使用 0.7.1 编译后的真实控件与示例便签渲染，不包含私人便签数据。
+以下图片使用编译后的真实控件与示例便签渲染。
 
 发布截图和各平台的更新入口见[发布指南](docs/PUBLISHING.md)。
 
 ### 便签、设置和托盘
 
-![DeskStickyNotes 0.7.1 界面总览：浅纸张便签、分组设置、全局快捷键及托盘菜单](docs/images/interface-overview.png)
+![DeskStickyNotes 界面总览，展示便签、设置、快捷键和托盘菜单](docs/images/interface-overview.png)
 
 ### 便签窗口
 
