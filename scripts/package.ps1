@@ -23,7 +23,11 @@ $appVersion = @($projectMetadata.Project.PropertyGroup.Version | Where-Object { 
 if ($appVersion -notmatch '^\d+\.\d+\.\d+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?$') {
     throw "Invalid release version in $project"
 }
-$runtimeVersion = "8.0.31"
+$runtimeDefinition = Select-String -LiteralPath $installerScript -Pattern '^#define RuntimeVersion "(\d+\.\d+\.\d+)"\s*$'
+if (!$runtimeDefinition) {
+    throw "RuntimeVersion is missing from $installerScript"
+}
+$runtimeVersion = $runtimeDefinition.Matches[0].Groups[1].Value
 
 function Resolve-DotNet {
     $dotnet = Get-Command dotnet -ErrorAction SilentlyContinue

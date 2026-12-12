@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
 using DeskStickyNotes.Models;
@@ -16,7 +17,8 @@ public sealed class NoteStorageService
     };
 
     public NoteStorageService()
-        : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DeskStickyNotes"))
+        : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData,
+            Environment.SpecialFolderOption.DoNotVerify), "DeskStickyNotes"))
     {
     }
 
@@ -29,15 +31,28 @@ public sealed class NoteStorageService
 
     public bool HasSettingsFile => File.Exists(_settingsPath);
 
-    public IReadOnlyList<NoteModel> LoadNotes()
+    public IReadOnlyList<NoteModel> LoadNotes() => LoadNotes(out _);
+
+    internal IReadOnlyList<NoteModel> LoadNotes(out string? backupPath)
     {
-        var notes = ReadJson<List<NoteModel>>(_notesPath) ?? [];
-        return notes.Select(Normalize).ToList();
+        var notes = ReadJson<List<NoteModel?>>(_notesPath, out backupPath) ?? [];
+        var ids = new HashSet<Guid>();
+        var normalized = new List<NoteModel>(notes.Count);
+        foreach (var note in notes.OfType<NoteModel>())
+        {
+            Normalize(note);
+            while (!ids.Add(note.Id))
+                note.Id = Guid.NewGuid();
+            normalized.Add(note);
+        }
+        return normalized;
     }
 
-    public AppSettings LoadSettings()
+    public AppSettings LoadSettings() => LoadSettings(out _);
+
+    internal AppSettings LoadSettings(out string? backupPath)
     {
-        var settings = ReadJson<AppSettings>(_settingsPath) ?? new AppSettings();
+        var settings = ReadJson<AppSettings>(_settingsPath, out backupPath) ?? new AppSettings();
         if (settings.SchemaVersion < 2)
         {
             settings.StartWithWindows = true;
@@ -72,32 +87,58 @@ public sealed class NoteStorageService
         WriteJson(_settingsPath, settings);
     }
 
-    private T? ReadJson<T>(string path)
+    private void EnsureDataDirectory()
     {
+        if (!Path.IsPathFullyQualified(_appDirectory))
+            throw new DirectoryNotFoundException("Could not resolve the DeskStickyNotes data folder.");
+        Directory.CreateDirectory(_appDirectory);
+    }
+
+    private T? ReadJson<T>(string path, out string? backupPath) where T : class
+    {
+        backupPath = null;
+        EnsureDataDirectory();
         try
         {
-            if (!File.Exists(path))
-            {
-                return default;
-            }
-
             var json = File.ReadAllText(path);
-            return JsonSerializer.Deserialize<T>(json, _jsonOptions);
+            return JsonSerializer.Deserialize<T>(json, _jsonOptions)
+                ?? throw new JsonException("Expected a local data record.");
         }
-        catch
+        catch (FileNotFoundException)
         {
-            return default;
+            return null;
+        }
+        catch (JsonException)
+        {
+            // Keep the original bytes before the app can save any replacement.
+            var preservedPath = $"{path}.corrupt-{DateTime.UtcNow:yyyyMMdd-HHmmss}-{Guid.NewGuid():N}.bak";
+            File.Move(path, preservedPath);
+            backupPath = preservedPath;
+            return null;
         }
     }
 
     private void WriteJson<T>(string path, T value)
     {
-        Directory.CreateDirectory(_appDirectory);
+        EnsureDataDirectory();
 
-        var tempPath = path + ".tmp";
-        var json = JsonSerializer.Serialize(value, _jsonOptions);
-        File.WriteAllText(tempPath, json);
-        File.Move(tempPath, path, overwrite: true);
+        var tempPath = $"{path}.{Guid.NewGuid():N}.tmp";
+        var tempFile = new FileStream(tempPath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+        try
+        {
+            using (tempFile)
+                JsonSerializer.Serialize(tempFile, value, _jsonOptions);
+            File.Move(tempPath, path, overwrite: true);
+        }
+        catch
+        {
+            try { File.Delete(tempPath); }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                Trace.TraceWarning("DeskStickyNotes could not remove {0}: {1}", tempPath, error.Message);
+            }
+            throw;
+        }
     }
 
     private static NoteModel Normalize(NoteModel note)

@@ -4,11 +4,10 @@ This checklist is for maintainers preparing a public release.
 
 ## 1. Update Version
 
-Update the version in:
+Update the app version in:
 
 ```text
 src/DeskStickyNotes/DeskStickyNotes.csproj
-scripts/package.ps1
 installer/DeskStickyNotes.iss
 README.md
 README.zh-CN.md
@@ -41,10 +40,10 @@ These checks use temporary storage and do not read or write real notes.
 
 ## 3. Prepare Runtime Installer
 
-The runtime-bundled installer expects this file at the repository root:
+The runtime-bundled installer expects this file at the repository root, using the `RuntimeVersion` defined in `installer/DeskStickyNotes.iss`:
 
 ```text
-windowsdesktop-runtime-8.0.31-win-x64.exe
+windowsdesktop-runtime-<RuntimeVersion>-win-x64.exe
 ```
 
 The packaging script downloads a missing installer from Microsoft's release metadata and verifies its SHA-512 hash. Do not commit it. It is ignored by `.gitignore`.

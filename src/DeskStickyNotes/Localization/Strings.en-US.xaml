@@ -177,4 +177,12 @@
     <sys:String x:Key="SwitchTab">Switch tab</sys:String>
     <sys:String x:Key="MoveTabTo">Move tab to window</sys:String>
     <sys:String x:Key="DetachTab">Move tab to its own window</sys:String>
+
+    <sys:String x:Key="TraySwitchTab">Switch to this tab</sys:String>
+    <sys:String x:Key="StorageReadFailedTitle">Local data could not be opened</sys:String>
+    <sys:String x:Key="StorageReadFailed">Check access to the DeskStickyNotes data folder, then open the app again.</sys:String>
+    <sys:String x:Key="StorageRecoveryTitle">Damaged data files were preserved</sys:String>
+    <sys:String x:Key="StorageRecoveryBody">DeskStickyNotes will use defaults for the affected data. The original files are available at the paths below.</sys:String>
+    <sys:String x:Key="StorageSaveFailedTitle">Some changes could not be saved</sys:String>
+    <sys:String x:Key="StorageSaveFailed">Check disk space and access to the data folder. DeskStickyNotes will retry saving automatically.</sys:String>
 </ResourceDictionary>

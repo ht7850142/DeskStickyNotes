@@ -40,6 +40,7 @@ internal static partial class Program
         if (args.Length == 2 && args[0] == "--render-menus") { PaperMenuSurfaces(args[1]); return 0; }
         if (args.Length == 2 && args[0] == "--check-saved-tabs") return CheckSavedTabWindows(args[1]);
         if (args.SequenceEqual(new[] { "--test-tab-input" })) return NativeTabInput();
+        if (args.SequenceEqual(new[] { "--test-text-drop" })) return NativeTextDropInput();
         if (args.SequenceEqual(new[] { "--test-menu-input" })) { PaperMenuSurfaces(null, checkKeyboard: true); return 0; }
         var tests = new (string Name, Action Run)[]
         {
@@ -53,6 +54,8 @@ internal static partial class Program
             ("Saved empty notes keep custom sizes after reload", PreserveStoredSize),
             ("Invalid dimensions still normalize to usable sizes", NormalizeInvalidSize),
             ("Independent note names persist and old notes load without names", PreserveNoteNames),
+            ("Damaged note JSON survives starting and saving new notes", PreserveDamagedNotes),
+            ("Duplicate note IDs are repaired without losing notes or tab state", RepairDuplicateNoteIds),
             ("Text imports preserve Unicode and Chinese encodings", ImportTextEncodings),
             ("Text imports reject binary, unsupported, and oversized files", RejectInvalidImports),
             ("Text snapshots survive source deletion and storage reload", PreserveTextSnapshot),
@@ -70,7 +73,9 @@ internal static partial class Program
             ("Shortcut validation keeps settings open without saving a failed draft", RejectHotkeyDraft),
             ("Language selection resolves regional variants and canonical codes", ResolveLanguages),
             ("Window names, compact layout, editor feedback, scrolling, settings layout, pin preference, and native stacking", WindowCollapseRestore),
+            ("Locked files preserve saved data and pending edits for the next save", RetryBlockedSaves),
             ("Native tab menus merge and detach windows while retaining editors, undo, pinning and bounds", TabWindowActions),
+            ("Detaching a note from a fully hidden group uses its saved bounds", DetachFromHiddenGroup),
             ("Tab order, selection, hidden notes, legacy notes and independent windows survive reload", SavedTabWorkspace),
             ("Narrow windows reveal the selected tab and pending text imports stay with their original editor", TabOverflowAndImport),
             ("Paper menus reach nested tab actions, editor commands, form fields and confirmation dialogs", () => PaperMenuSurfaces(null))
@@ -918,6 +923,11 @@ internal static partial class Program
 
     private static void VerifyNativeStacking(NoteWindow first)
     {
+        const int WmActivate = 0x0006;
+        const int WmWindowPosChanging = 0x0046;
+        const uint RecoveryPositionFlags = 0x0243; // NOMOVE, NOSIZE, NOOWNERZORDER, SHOWWINDOW
+        const uint SwpNoZOrder = 0x0004;
+        const uint SwpNoActivate = 0x0010;
         var secondModel = new NoteViewModel(new NoteModel { Title = "Stacking regression", Topmost = true }, 14);
         var second = new NoteWindow(secondModel);
         using var service = new DesktopNoteRecoveryService(() => true);
@@ -928,23 +938,25 @@ internal static partial class Program
             ((NoteViewModel)first.DataContext).Topmost = true;
             first.Show();
             second.Show();
-            service.Register(first);
-            service.Register(second);
-            service.NoteActivated(first);
             PumpDispatcher(TimeSpan.FromMilliseconds(300));
-            var foreground = GetForegroundWindow();
-            service.CheckWindows(true);
             var firstHandle = new WindowInteropHelper(first).Handle;
             var secondHandle = new WindowInteropHelper(second).Handle;
-            Assert(IsAbove(firstHandle, secondHandle), "The last-used topmost note did not stay above its peer.");
             var zOrderWrites = 0;
+            var activatingWrites = 0;
+            var noteActivations = 0;
             IntPtr Hook(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
             {
-                if (message == 0x0046 && lParam != IntPtr.Zero)
+                if (message == WmActivate && (wParam.ToInt64() & 0xffff) != 0)
+                    noteActivations++;
+                if (message == WmWindowPosChanging && lParam != IntPtr.Zero)
                 {
                     var position = Marshal.PtrToStructure<NativeWindowPos>(lParam);
-                    // Count recovery promotions, excluding unrelated WPF frame/layout updates.
-                    if ((position.Flags & 0x0253) == 0x0253 && (position.Flags & 0x0004) == 0) zOrderWrites++;
+                    // Count recovery promotions, including ones that forget SWP_NOACTIVATE.
+                    if ((position.Flags & (RecoveryPositionFlags | SwpNoZOrder)) == RecoveryPositionFlags)
+                    {
+                        zOrderWrites++;
+                        if ((position.Flags & SwpNoActivate) == 0) activatingWrites++;
+                    }
                 }
                 return IntPtr.Zero;
             }
@@ -954,18 +966,27 @@ internal static partial class Program
             secondSource.AddHook(Hook);
             try
             {
+                service.Register(first);
+                service.Register(second);
+                service.NoteActivated(first);
+                service.CheckWindows(true);
+                Assert(IsAbove(firstHandle, secondHandle), "The last-used topmost note did not stay above its peer.");
+                var beforeIdle = zOrderWrites;
+                Assert(beforeIdle > 0, "The native hook did not observe desktop recovery.");
                 for (var tick = 0; tick < 240; tick++) service.CheckWindows(true);
                 PumpDispatcher(TimeSpan.FromMilliseconds(1250));
-                Equal(0, zOrderWrites);
-                Equal(foreground, GetForegroundWindow());
+                Equal(beforeIdle, zOrderWrites);
+                Equal(0, noteActivations);
                 Assert(IsAbove(firstHandle, secondHandle), "Idle recovery reversed overlapping notes.");
                 ShowWindow(firstHandle, 6 /* SW_MINIMIZE: mimic shell suppression without a Win key shortcut */);
                 Assert(IsIconic(firstHandle), "The native suppression test did not minimize its sample window.");
+                var activationsAfterMinimize = noteActivations;
                 service.RequestRecovery();
                 service.CheckWindows(true);
                 PumpDispatcher(TimeSpan.FromMilliseconds(300));
                 Assert(!IsIconic(firstHandle), "A shell-minimized sample note was not restored.");
-                Equal(foreground, GetForegroundWindow());
+                Equal(activationsAfterMinimize, noteActivations);
+                Equal(0, activatingWrites);
                 Assert(IsAbove(firstHandle, secondHandle), "Restoring a suppressed note lost the group order.");
                 // An unpinned note stays in the normal band after recovery.
                 ((NoteViewModel)first.DataContext).Topmost = false;

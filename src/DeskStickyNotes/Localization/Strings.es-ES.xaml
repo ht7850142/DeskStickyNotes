@@ -171,4 +171,12 @@
     <sys:String x:Key="SwitchTab">Cambiar de pestaña</sys:String>
     <sys:String x:Key="MoveTabTo">Mover a otra ventana</sys:String>
     <sys:String x:Key="DetachTab">Separar en una ventana propia</sys:String>
+
+    <sys:String x:Key="TraySwitchTab">Cambiar a esta pestaña</sys:String>
+    <sys:String x:Key="StorageReadFailedTitle">No se pudieron abrir los datos locales</sys:String>
+    <sys:String x:Key="StorageReadFailed">Comprueba el acceso a la carpeta de datos de DeskStickyNotes y vuelve a abrir la aplicación.</sys:String>
+    <sys:String x:Key="StorageRecoveryTitle">Se conservaron los archivos de datos dañados</sys:String>
+    <sys:String x:Key="StorageRecoveryBody">DeskStickyNotes usará los valores predeterminados para los datos afectados. Los archivos originales están en las rutas indicadas abajo.</sys:String>
+    <sys:String x:Key="StorageSaveFailedTitle">No se pudieron guardar algunos cambios</sys:String>
+    <sys:String x:Key="StorageSaveFailed">Comprueba el espacio libre en el disco y el acceso a la carpeta de datos. DeskStickyNotes volverá a intentar guardar los cambios automáticamente.</sys:String>
 </ResourceDictionary>

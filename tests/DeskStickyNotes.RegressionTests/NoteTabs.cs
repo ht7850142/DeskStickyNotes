@@ -40,6 +40,8 @@ internal static partial class Program
         private T Field<T>(string name) => (T)typeof(App).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(App)!;
         public void Call(string method, params object[] args) =>
             typeof(App).GetMethod(method, BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(App, args);
+        public IReadOnlyList<TrayNote> TrayNotes() =>
+            (IReadOnlyList<TrayNote>)typeof(App).GetMethod("GetTrayNotes", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(App, null)!;
 
         private void ClearSession()
         {
@@ -98,6 +100,10 @@ internal static partial class Program
         Equal(selection, firstEditor.Selection.Text);
         Equal(windowPosition, new System.Windows.Point(secondWindow.Left, secondWindow.Top));
 
+        var tray = session.TrayNotes();
+        Assert(tray.Single(note => note.Id == first.Id) is { Visible: true, IsInactiveTab: false }, "The active tab is missing its visibility mark.");
+        Assert(tray.Single(note => note.Id == second.Id) is { Visible: false, IsInactiveTab: true }, "The tray treated an inactive tab as hidden.");
+
         var tabs = (TabControl)secondWindow.FindName("NoteTabs");
         secondWindow.UpdateLayout();
         var peer = UIElementAutomationPeer.CreatePeerForElement(tabs);
@@ -135,6 +141,22 @@ internal static partial class Program
         empty.DeleteCommand.Execute(null);
         Assert(!session.Notes.Contains(empty) && detached.ViewModel == third && third.ToModel().TabGroupId is null,
             "Deleting an empty tab closed the wrong note.");
+    }
+
+    private static void DetachFromHiddenGroup()
+    {
+        var group = Guid.NewGuid();
+        using var session = new TabSession(
+            new NoteModel { Title = "Hidden first", TabGroupId = group, Visible = false, TextContent = "Original text" },
+            new NoteModel { Title = "Hidden second", TabGroupId = group, TabIndex = 1, Visible = false });
+        var (first, second) = (session.Notes[0], session.Notes[1]);
+        Equal(0, session.Windows.Count);
+        Assert(session.TrayNotes().All(note => !note.Visible && !note.IsInactiveTab), "Hidden notes were flagged as open tabs.");
+
+        session.App.DetachTab(first);
+        Assert(session.Windows[first.Id].IsVisible && first.ToModel().TabGroupId is null, "Detaching did not open a new window.");
+        Assert(!second.Visible && !session.Windows.ContainsKey(second.Id), "Detaching reopened another hidden note.");
+        Equal("Original text", session.Storage.LoadNotes().Single(note => note.Id == first.Id).TextContent);
     }
 
     private static void SavedTabWorkspace()

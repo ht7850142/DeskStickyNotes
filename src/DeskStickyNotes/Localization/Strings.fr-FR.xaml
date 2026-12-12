@@ -171,4 +171,12 @@
     <sys:String x:Key="SwitchTab">Changer d’onglet</sys:String>
     <sys:String x:Key="MoveTabTo">Déplacer vers une autre fenêtre</sys:String>
     <sys:String x:Key="DetachTab">Détacher l’onglet</sys:String>
+
+    <sys:String x:Key="TraySwitchTab">Basculer vers cet onglet</sys:String>
+    <sys:String x:Key="StorageReadFailedTitle">Impossible d’ouvrir les données locales</sys:String>
+    <sys:String x:Key="StorageReadFailed">Vérifiez l’accès au dossier de données de DeskStickyNotes, puis rouvrez l’application.</sys:String>
+    <sys:String x:Key="StorageRecoveryTitle">Les fichiers de données endommagés ont été conservés</sys:String>
+    <sys:String x:Key="StorageRecoveryBody">DeskStickyNotes utilisera les valeurs par défaut pour les données concernées. Les fichiers d’origine se trouvent aux emplacements ci-dessous.</sys:String>
+    <sys:String x:Key="StorageSaveFailedTitle">Certaines modifications n’ont pas été enregistrées</sys:String>
+    <sys:String x:Key="StorageSaveFailed">Vérifiez l’espace disque disponible et l’accès au dossier de données. DeskStickyNotes réessaiera automatiquement.</sys:String>
 </ResourceDictionary>

@@ -16,7 +16,7 @@ English: [README.md](README.md)
 
 ### 0.8.0 预览版 · 把便签放在一起
 
-[下载 0.8.0-preview.3 Windows x64 安装包](https://github.com/ht7850142/DeskStickyNotes/releases/download/v0.8.0-preview.3/DeskStickyNotesSetup-0.8.0-preview.3-win-x64.exe)
+[下载 0.8.0-preview.4 Windows x64 安装包](https://github.com/ht7850142/DeskStickyNotes/releases/download/v0.8.0-preview.4/DeskStickyNotesSetup-0.8.0-preview.4-self-contained.exe)
 
 按住一张便签的标题，拖到另一张便签上。看到边框亮起后松开，两张便签就会合在同一个窗口里。拖到桌面空白处可以移动便签，拖动中按 `Esc` 可以取消。
 
@@ -238,6 +238,8 @@ docs/                 架构、发布指南、开发提示词和图片
 %AppData%\DeskStickyNotes\notes.json
 %AppData%\DeskStickyNotes\settings.json
 ```
+
+如果数据文件的 JSON 损坏，应用会在启动时显示备份路径。原文件保存在同一文件夹的 `notes.json.corrupt-*.bak` 或 `settings.json.corrupt-*.bak` 中。写入失败时，应用会保留内存中的更改并自动重试。
 
 ## 已知限制
 

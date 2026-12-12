@@ -5,7 +5,10 @@ using DeskStickyNotes.Models;
 
 namespace DeskStickyNotes.Services;
 
-public sealed record TrayNote(Guid Id, string Title, bool Visible, bool Pinned);
+public sealed record TrayNote(Guid Id, string Title, bool Visible, bool Pinned)
+{
+    internal bool IsInactiveTab { get; init; }
+}
 
 public sealed class TrayService : IDisposable
 {
@@ -188,6 +191,8 @@ public sealed class TrayService : IDisposable
             var title = string.IsNullOrWhiteSpace(note.Title) ? $"{LocalizationService.Get("NoteTitle")} {index + 1}" : note.Title;
             var elements = new StringInfo(title);
             var label = elements.LengthInTextElements > 26 ? elements.SubstringByTextElements(0, 26) + "…" : title;
+            var actionHint = LocalizationService.Get(note.IsInactiveTab ? "TraySwitchTab" :
+                note.Visible ? "TrayToggleHide" : "TrayToggleShow");
             var noteItem = new Forms.ToolStripMenuItem(label.Replace("&", "&&"), null,
                 (_, _) => _setNoteVisibility(note.Id, !note.Visible))
             {
@@ -195,8 +200,8 @@ public sealed class TrayService : IDisposable
                 Tag = note.Id,
                 Padding = new Forms.Padding(4, 6, 14, 6),
                 AccessibleName = title,
-                AccessibleDescription = LocalizationService.Get(note.Visible ? "TrayToggleHide" : "TrayToggleShow"),
-                ToolTipText = $"{title}\n{LocalizationService.Get(note.Visible ? "TrayToggleHide" : "TrayToggleShow")}"
+                AccessibleDescription = actionHint,
+                ToolTipText = $"{title}\n{actionHint}"
             };
             _noteListItem.DropDownItems.Add(noteItem);
             var pinItem = new Forms.ToolStripMenuItem(noteItem.Text, null, (_, _) => _setNotePinned(note.Id, !note.Pinned))
@@ -260,7 +265,7 @@ public sealed class TrayService : IDisposable
         RefreshNoteList();
     }
 
-    public void ShowHotkeyWarning(string message) =>
+    public void ShowWarning(string message) =>
         _notifyIcon?.ShowBalloonTip(6000, LocalizationService.Get("AppName"), message, Forms.ToolTipIcon.Warning);
 
     public void Dispose()

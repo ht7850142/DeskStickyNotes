@@ -10,10 +10,6 @@
 #define IncludeRuntime 0
 #endif
 
-#ifndef RuntimeInstaller
-#define RuntimeInstaller "..\windowsdesktop-runtime-8.0.31-win-x64.exe"
-#endif
-
 #ifndef PackageSuffix
 #define PackageSuffix ""
 #endif
@@ -22,9 +18,12 @@
 #define RuntimeVersion "8.0.31"
 #endif
 #define RuntimeInstallerName "windowsdesktop-runtime-" + RuntimeVersion + "-win-x64.exe"
+#ifndef RuntimeInstaller
+#define RuntimeInstaller AddBackslash("..") + RuntimeInstallerName
+#endif
 #define MyAppName "DeskStickyNotes"
 #ifndef MyAppVersion
-#define MyAppVersion "0.8.0-preview.3"
+#define MyAppVersion "0.8.0-preview.4"
 #endif
 #define MyAppPublisher "DeskStickyNotes"
 #define MyAppExeName "DeskStickyNotes.exe"

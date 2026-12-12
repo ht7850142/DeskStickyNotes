@@ -171,4 +171,12 @@
     <sys:String x:Key="SwitchTab">タブを切り替え</sys:String>
     <sys:String x:Key="MoveTabTo">別の付箋ウィンドウに移動</sys:String>
     <sys:String x:Key="DetachTab">独立したウィンドウに移動</sys:String>
+
+    <sys:String x:Key="TraySwitchTab">このタブに切り替える</sys:String>
+    <sys:String x:Key="StorageReadFailedTitle">ローカルデータを開けませんでした</sys:String>
+    <sys:String x:Key="StorageReadFailed">デスクトップ付箋のデータフォルダーにアクセスできることを確認し、アプリを開き直してください。</sys:String>
+    <sys:String x:Key="StorageRecoveryTitle">破損したデータファイルを保管しました</sys:String>
+    <sys:String x:Key="StorageRecoveryBody">破損の影響を受けたデータは初期値で起動します。元のファイルは以下の場所にあります。</sys:String>
+    <sys:String x:Key="StorageSaveFailedTitle">一部の変更を保存できませんでした</sys:String>
+    <sys:String x:Key="StorageSaveFailed">ディスクの空き容量とデータフォルダーへのアクセス権を確認してください。デスクトップ付箋が自動的に保存を再試行します。</sys:String>
 </ResourceDictionary>

@@ -95,36 +95,68 @@ internal static partial class Program
             DragBetween((FrameworkElement)right.FindName("NoteTitleText"), background);
             Assert(session.Windows[third.Id] != right && tabs.Items.Count == 2, "Dragging the selected note title moved the entire group.");
 
-            const string excerpt = "拖入正文的选中文字";
-            var source = new System.Windows.Controls.TextBox
-            {
-                Text = excerpt, IsReadOnly = true, TextAlignment = TextAlignment.Center,
-                VerticalContentAlignment = VerticalAlignment.Center
-            };
-            background.Content = source;
-            background.Activate();
-            source.Focus();
-            source.SelectAll();
-            // A browser offers its selection to OLE as a copy. A text box's built-in
-            // gesture can collapse the selection or ask the destination to move the text.
-            source.PreviewMouseLeftButtonDown += (_, e) => e.Handled = true;
-            var copied = false;
-            source.PreviewMouseMove += (_, e) =>
-            {
-                if (e.LeftButton != System.Windows.Input.MouseButtonState.Pressed || source.SelectionLength == 0) return;
-                var data = new System.Windows.DataObject(System.Windows.DataFormats.UnicodeText, source.SelectedText);
-                copied = System.Windows.DragDrop.DoDragDrop(source, data, System.Windows.DragDropEffects.Copy) == System.Windows.DragDropEffects.Copy;
-                e.Handled = true;
-            };
-            DragBetween(source, right.DocumentView.Editor);
-            Assert(copied && right.ViewModel.TextContent.Contains(excerpt) && source.Text == excerpt && tabs.Items.Count == 2,
-                $"Selected text drop: copy={copied}, editor={right.ViewModel.TextContent}, tabs={tabs.Items.Count}.");
-            right.DocumentView.Editor.Undo();
-            Assert(!right.ViewModel.TextContent.Contains(excerpt), "The text drop could not be undone in one step.");
+            VerifyTextDrop(background, right);
+            Equal(2, tabs.Items.Count);
             Console.WriteLine("PASS Title drag to move, preview, cancel, merge and insert; tab reorder and tear-off; selected text drop; tab shortcuts.");
             return 0;
         }
         finally { background.Close(); Forms.Cursor.Position = previousPointer; }
+    }
+
+    private static int NativeTextDropInput()
+    {
+        var work = SystemParameters.WorkArea;
+        var previousPointer = Forms.Cursor.Position;
+        using var session = new TabSession(
+            new NoteModel { TextContent = "Existing note content", X = work.Right - 400, Y = work.Top + 40, Topmost = true });
+        var source = new Window { Left = work.Left + 20, Top = work.Top + 40, Width = 300, Height = 190, ShowInTaskbar = false, Topmost = true };
+        try
+        {
+            source.Show();
+            VerifyTextDrop(source, session.Windows.Values.Single());
+            Console.WriteLine("PASS A native text drop preserves the old text, clears the selection, and positions the caret.");
+            return 0;
+        }
+        finally { source.Close(); Forms.Cursor.Position = previousPointer; }
+    }
+
+    private static void VerifyTextDrop(Window sourceWindow, NoteWindow target)
+    {
+        const string excerpt = "拖入正文的选中文字";
+        var source = new System.Windows.Controls.TextBox
+        {
+            Text = excerpt, IsReadOnly = true, TextAlignment = TextAlignment.Center,
+            VerticalContentAlignment = VerticalAlignment.Center
+        };
+        sourceWindow.Content = source;
+        sourceWindow.Activate();
+        source.Focus();
+        source.SelectAll();
+        // A browser offers its selection to OLE as a copy.
+        source.PreviewMouseLeftButtonDown += (_, e) => e.Handled = true;
+        var copied = false;
+        source.PreviewMouseMove += (_, e) =>
+        {
+            if (e.LeftButton != System.Windows.Input.MouseButtonState.Pressed || source.SelectionLength == 0) return;
+            var data = new System.Windows.DataObject(System.Windows.DataFormats.UnicodeText, source.SelectedText);
+            copied = System.Windows.DragDrop.DoDragDrop(source, data, System.Windows.DragDropEffects.Copy) == System.Windows.DragDropEffects.Copy;
+            e.Handled = true;
+        };
+
+        var editor = target.DocumentView.Editor;
+        if (target.ViewModel.TextContent.Length == 0) editor.AppendText("Existing note content");
+        var originalText = target.ViewModel.TextContent;
+        editor.Selection.Select(editor.Document.ContentStart, editor.Document.ContentEnd);
+        Assert(!editor.Selection.IsEmpty, "The text-drop test needs an existing target selection.");
+        DragBetween(source, editor);
+        Assert(copied && target.ViewModel.TextContent.Contains(excerpt) && source.Text == excerpt,
+            "Selected text was not copied into the note.");
+        Assert(editor.Selection.IsEmpty &&
+               new System.Windows.Documents.TextRange(editor.Document.ContentStart, editor.CaretPosition).Text.EndsWith(excerpt),
+            "Dropping text left a selection or placed the caret away from the inserted text.");
+        Equal(originalText, target.ViewModel.TextContent.Replace(excerpt, ""));
+        editor.Undo();
+        Equal(originalText, target.ViewModel.TextContent);
     }
 
     private static void DragBetween(FrameworkElement from, FrameworkElement to, double targetFraction = 0.5, bool cancel = false)

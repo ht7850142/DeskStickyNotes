@@ -4,6 +4,13 @@ All notable changes to DeskStickyNotes are documented here.
 
 The project follows practical semantic versioning while it is pre-1.0. Breaking behavior may still change between minor versions.
 
+## [0.8.0-preview.4] - 2026-12-12
+
+- Keep edits in memory and retry when local storage cannot be written. Preserve damaged data files and show where to find them at startup.
+- Repair duplicate note IDs on load so each note keeps its own content and editor.
+- Clarify the tray action for inactive tabs and support detaching from groups that have no open window.
+- Verify desktop recovery through the note windows’ own activation and stacking messages. Share the runtime version between the packaging script and installer.
+
 ## [0.8.0-preview.3] - 2026-12-11
 
 - The tab menu, note and attachment menus, toolbar popups, tooltips and settings dropdown now share a paper surface and pine-green selection. The current tab has a checkmark, shortcuts stay visible, and long menus scroll.

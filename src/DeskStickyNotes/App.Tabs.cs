@@ -103,7 +103,7 @@ public partial class App
     internal void DetachTab(NoteViewModel note, System.Windows.Point? position = null)
     {
         if (note.ToModel().TabGroupId is null) return;
-        var anchor = _noteWindows[note.Id].ViewModel;
+        var anchor = _noteWindows.TryGetValue(note.Id, out var host) ? host.ViewModel : note;
         var bounds = new Rect(anchor.X, anchor.Y, anchor.Width, anchor.Height);
         RemoveFromWindow(note);
         note.X = position?.X ?? bounds.X + 32;

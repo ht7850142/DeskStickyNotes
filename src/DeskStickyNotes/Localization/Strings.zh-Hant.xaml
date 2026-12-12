@@ -171,4 +171,12 @@
     <sys:String x:Key="SwitchTab">切換分頁</sys:String>
     <sys:String x:Key="MoveTabTo">移至其他便箋視窗</sys:String>
     <sys:String x:Key="DetachTab">移至獨立視窗</sys:String>
+
+    <sys:String x:Key="TraySwitchTab">切換到此頁籤</sys:String>
+    <sys:String x:Key="StorageReadFailedTitle">無法開啟本機資料</sys:String>
+    <sys:String x:Key="StorageReadFailed">請檢查桌面便箋資料夾是否可存取，然後重新開啟應用程式。</sys:String>
+    <sys:String x:Key="StorageRecoveryTitle">損壞的資料檔案已保留</sys:String>
+    <sys:String x:Key="StorageRecoveryBody">受影響的資料將使用預設值。原始檔案已移至下方路徑，可用於復原。</sys:String>
+    <sys:String x:Key="StorageSaveFailedTitle">部分變更尚未儲存</sys:String>
+    <sys:String x:Key="StorageSaveFailed">請檢查磁碟空間及資料夾的存取權限。桌面便箋會自動重新嘗試儲存。</sys:String>
 </ResourceDictionary>

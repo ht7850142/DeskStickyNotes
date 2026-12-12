@@ -1,4 +1,6 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.IO;
 using System.Windows;
 using System.Windows.Threading;
 using DeskStickyNotes.Models;
@@ -21,6 +23,8 @@ public partial class App : System.Windows.Application
     private SettingsWindow? _settingsWindow;
     private DispatcherTimer? _autoSaveTimer;
     private AppSettings _settings = new();
+    private bool _storageLoaded;
+    private bool _saveFailed;
     private GlobalHotkeyService? _hotkeys;
     private Guid? _lastActivatedNoteId;
     private readonly DesktopNoteRecoveryService _desktopRecovery = new(NoteWindow.IsShellDesktopForeground);
@@ -50,8 +54,11 @@ public partial class App : System.Windows.Application
         base.OnStartup(e);
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
-        LoadState();
-        LocalizationService.ApplyLanguage(_settings.Language);
+        if (!LoadState())
+        {
+            Shutdown(1);
+            return;
+        }
 
         _trayService = new TrayService(
             () => Dispatcher.Invoke(CreateNote),
@@ -68,7 +75,7 @@ public partial class App : System.Windows.Application
 
         _hotkeys = new GlobalHotkeyService(HandleGlobalHotkey);
         if (!_hotkeys.TryInitialize(_settings, out var failure))
-            _trayService.ShowHotkeyWarning(failure!.ToUserMessage());
+            _trayService.ShowWarning(failure!.ToUserMessage());
 
         StartAutoSaveTimer();
 
@@ -85,10 +92,14 @@ public partial class App : System.Windows.Application
         }
 
         IsExitRequested = true;
+        _autoSaveTimer?.Stop();
         _desktopRecovery.Dispose();
         _hotkeys?.Dispose();
-        foreach (var editor in _editors.Values) editor.PruneDetachedTextClips();
-        SaveAll();
+        if (_storageLoaded)
+        {
+            foreach (var editor in _editors.Values) editor.PruneDetachedTextClips();
+            SaveAll();
+        }
         _trayService?.Dispose();
         if (_ownsSingleInstanceMutex)
         {
@@ -99,10 +110,25 @@ public partial class App : System.Windows.Application
         base.OnExit(e);
     }
 
-    private void LoadState()
+    private bool LoadState()
     {
-        _settings = _storageService.LoadSettings();
-        _settings.Language = LocalizationService.NormalizeLanguage(_settings.Language);
+        string? settingsBackup;
+        string? notesBackup;
+        try
+        {
+            _settings = _storageService.LoadSettings(out settingsBackup);
+            notesBackup = LoadNotes();
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            Trace.TraceWarning("DeskStickyNotes could not read local storage: {0}", error.Message);
+            LocalizationService.ApplyLanguage(_settings.Language);
+            PromptWindow.ShowMessage(null, LocalizationService.Get("StorageReadFailedTitle"),
+                $"{LocalizationService.Get("StorageReadFailed")}\n\n{error.Message}");
+            return false;
+        }
+        _storageLoaded = true;
+        LocalizationService.ApplyLanguage(_settings.Language);
 
         if (_settings.StartWithWindows && !_startupService.IsEnabled())
         {
@@ -110,16 +136,19 @@ public partial class App : System.Windows.Application
         }
 
         _settings.StartWithWindows = _startupService.IsEnabled();
-        _settings.DefaultColor = NotePalette.Normalize(_settings.DefaultColor);
-        _settings.DefaultFontSize = Math.Clamp(_settings.DefaultFontSize, 10, 28);
-        _settings.AutoSaveIntervalSeconds = Math.Clamp(_settings.AutoSaveIntervalSeconds, 1, 60);
-
-        LoadNotes();
+        var backups = new[] { notesBackup, settingsBackup }.OfType<string>().ToArray();
+        if (backups.Length > 0)
+        {
+            PromptWindow.ShowMessage(null, LocalizationService.Get("StorageRecoveryTitle"),
+                $"{LocalizationService.Get("StorageRecoveryBody")}\n\n{string.Join(Environment.NewLine, backups)}");
+        }
+        return true;
     }
 
-    private void LoadNotes()
+    private string? LoadNotes()
     {
-        foreach (var noteModel in _storageService.LoadNotes())
+        var storedNotes = _storageService.LoadNotes(out var backupPath);
+        foreach (var noteModel in storedNotes)
         {
             _notes.Add(CreateViewModel(noteModel));
         }
@@ -128,6 +157,7 @@ public partial class App : System.Windows.Application
         {
             _notes.Add(CreateViewModel(CreateDefaultNote()));
         }
+        return backupPath;
     }
 
     private NoteViewModel CreateViewModel(NoteModel model)
@@ -264,9 +294,18 @@ public partial class App : System.Windows.Application
 
     private IReadOnlyList<TrayNote> GetTrayNotes()
     {
-        return _notes.Select(note => new TrayNote(note.Id, note.Title,
-            note.Visible && _noteWindows.TryGetValue(note.Id, out var window)
-                && window.ViewModel == note && window.IsVisible && window.WindowState != WindowState.Minimized, note.Topmost)).ToList();
+        return _notes.Select(note =>
+        {
+            if (!note.Visible || !_noteWindows.TryGetValue(note.Id, out var window)
+                || !window.IsVisible || window.WindowState == WindowState.Minimized)
+                return new TrayNote(note.Id, note.Title, false, note.Topmost);
+
+            var selected = window.ViewModel == note;
+            return new TrayNote(note.Id, note.Title, selected, note.Topmost)
+            {
+                IsInactiveTab = !selected && !window.IsCollapsedToIcon
+            };
+        }).ToList();
     }
 
     private void SetNoteVisibility(Guid id, bool visible)
@@ -387,7 +426,7 @@ public partial class App : System.Windows.Application
     {
         if (IsExitRequested || _hotkeys is null) return;
         if (capturing) _hotkeys.Suspend();
-        else if (!_hotkeys.Resume(out var failure)) _trayService?.ShowHotkeyWarning(failure!.ToUserMessage());
+        else if (!_hotkeys.Resume(out var failure)) _trayService?.ShowWarning(failure!.ToUserMessage());
     }
 
     private void ApplySettings(AppSettings settings)
@@ -423,13 +462,32 @@ public partial class App : System.Windows.Application
         _autoSaveTimer.Start();
     }
 
-    private void SaveAll()
+    private bool SaveAll()
     {
         foreach (var note in _notes)
             if (note.ToModel().TabGroupId.HasValue && _noteWindows.TryGetValue(note.Id, out var window) && window.ViewModel != note)
                 note.CopyWindowBoundsFrom(window.ViewModel);
-        _storageService.SaveSettings(_settings);
-        _storageService.SaveNotes(_notes.Select(note => note.ToModel()));
+        var notesSaved = TrySave(() => _storageService.SaveNotes(_notes.Select(note => note.ToModel())));
+        var settingsSaved = TrySave(() => _storageService.SaveSettings(_settings));
+        var saved = notesSaved && settingsSaved;
+        if (!saved && !_saveFailed)
+            _trayService?.ShowWarning(LocalizationService.Get("StorageSaveFailed"));
+        _saveFailed = !saved;
+        return saved;
+    }
+
+    private static bool TrySave(Action write)
+    {
+        try
+        {
+            write();
+            return true;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            Trace.TraceWarning("DeskStickyNotes could not save local data: {0}", error.Message);
+            return false;
+        }
     }
 
     private void ExitApplication()
@@ -439,8 +497,13 @@ public partial class App : System.Windows.Application
             return;
         }
 
+        if (!SaveAll())
+        {
+            PromptWindow.ShowMessage(_settingsWindow, LocalizationService.Get("StorageSaveFailedTitle"),
+                LocalizationService.Get("StorageSaveFailed"));
+            return;
+        }
         IsExitRequested = true;
-        SaveAll();
 
         foreach (var window in _noteWindows.Values.Distinct().ToList())
         {

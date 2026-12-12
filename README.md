@@ -16,7 +16,7 @@ Keep a reminder in view, pin an important note, or jump between notes from the k
 
 ### 0.8.0 preview · Group notes in tabs
 
-[Download the 0.8.0-preview.3 Windows x64 installer](https://github.com/ht7850142/DeskStickyNotes/releases/download/v0.8.0-preview.3/DeskStickyNotesSetup-0.8.0-preview.3-win-x64.exe)
+[Download the 0.8.0-preview.4 Windows x64 installer](https://github.com/ht7850142/DeskStickyNotes/releases/download/v0.8.0-preview.4/DeskStickyNotesSetup-0.8.0-preview.4-self-contained.exe)
 
 Grab a note by its title and drag it onto another note. Release when the border lights up to group them in one window. Drop on the desktop to move the note, or press **Esc** during the drag to cancel.
 
@@ -237,6 +237,8 @@ DeskStickyNotes stores notes and settings locally:
 %AppData%\DeskStickyNotes\notes.json
 %AppData%\DeskStickyNotes\settings.json
 ```
+
+If a data file contains invalid JSON, the app displays its backup path. The original bytes are kept in the same folder as `notes.json.corrupt-*.bak` or `settings.json.corrupt-*.bak`. If a write fails, the app keeps the pending changes in memory and retries automatically.
 
 There is no account system, sync service, telemetry, analytics, or network feature in the app itself. Note content stays on the local machine unless the user copies or backs it up elsewhere.
 
