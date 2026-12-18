@@ -384,25 +384,17 @@ public partial class App : System.Windows.Application
 
     private void DeleteNote(NoteViewModel note)
     {
-        if (!IsEmptyNote(note))
+        _noteWindows.TryGetValue(note.Id, out var owner);
+        var prompt = new PromptWindow(owner, LocalizationService.Get("DeleteConfirmText"), note.TabLabel, confirmDelete: true);
+        if (prompt.ShowDialog() != true)
         {
-            _noteWindows.TryGetValue(note.Id, out var owner);
-            var prompt = new PromptWindow(owner, LocalizationService.Get("DeleteConfirmText"), note.TabLabel, confirmDelete: true);
-            if (prompt.ShowDialog() != true)
-            {
-                return;
-            }
+            return;
         }
 
         RemoveFromWindow(note);
         if (_editors.Remove(note.Id, out var discarded)) discarded.Discard();
         _notes.Remove(note);
         SaveAll();
-    }
-
-    private static bool IsEmptyNote(NoteViewModel note)
-    {
-        return !note.HasContent;
     }
 
     private void ShowSettingsWindow()

@@ -148,6 +148,11 @@ public partial class NoteWindow
         var detach = new MenuItem { Header = LocalizationService.Get("DetachTab"), IsEnabled = note.ToModel().TabGroupId.HasValue };
         detach.Click += (_, _) => App.Current.DetachTab(note);
         items.Add(detach);
+
+        items.Add(new Separator());
+        var delete = new MenuItem { Header = LocalizationService.Get("TipDeleteNote"), Command = note.DeleteCommand };
+        if (!SystemParameters.HighContrast) delete.SetResourceReference(ForegroundProperty, "DangerBrush");
+        items.Add(delete);
     }
 
     private static MenuItem NamedTabItem(NoteViewModel note) => new()

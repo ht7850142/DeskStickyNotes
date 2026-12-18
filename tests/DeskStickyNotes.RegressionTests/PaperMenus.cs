@@ -1,10 +1,13 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using DeskStickyNotes.Models;
 using DeskStickyNotes.Services;
 using DeskStickyNotes.ViewModels;
@@ -125,18 +128,53 @@ internal static partial class Program
         }
         finally { dialog.Close(); }
 
-        var prompt = new PromptWindow(host, LocalizationService.Get("DeleteConfirmText"), first.TabLabel, confirmDelete: true);
-        var cancelIsDefault = false;
-        prompt.Dispatcher.BeginInvoke(new Action(() =>
+        DeleteFromTabMenu(host, first, confirm: false, captureDirectory);
+        Equal(3, session.Notes.Count);
+    }
+
+    private static void DeleteFromTabMenu(NoteWindow host, NoteViewModel target, bool confirm, string? captureDirectory = null)
+    {
+        host.UpdateLayout();
+        var tabs = (System.Windows.Controls.TabControl)host.FindName("NoteTabs");
+        var tab = (TabItem)tabs.ItemContainerGenerator.ContainerFromItem(target);
+        var label = (TextBlock)tab.Template.FindName("TabText", tab);
+        label.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Right)
         {
-            var cancel = (Button)prompt.FindName("Cancel");
-            var accept = (Button)prompt.FindName("Accept");
-            cancelIsDefault = cancel.IsDefault && cancel.IsCancel && !accept.IsDefault;
-            if (captureDirectory != null) CaptureMenuScene(captureDirectory, "delete-prompt.png", (FrameworkElement)prompt.Content);
-            prompt.Close();
-        }), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
-        Assert(prompt.ShowDialog() != true && session.Notes.Count == 3, "Dismissing the prompt confirmed deletion.");
-        Assert(cancelIsDefault, "Deleting a note became the default action.");
+            RoutedEvent = Mouse.PreviewMouseDownEvent
+        });
+        Equal(target, host.ViewModel);
+        var menu = tabs.ContextMenu;
+        menu.PlacementTarget = tab;
+        menu.Placement = PlacementMode.Bottom;
+        menu.IsOpen = true;
+        try
+        {
+            menu.UpdateLayout();
+            var delete = menu.Items.OfType<MenuItem>().Single(item => Equals(item.Header, LocalizationService.Get("TipDeleteNote")));
+            var peer = UIElementAutomationPeer.CreatePeerForElement(delete);
+            var response = host.Dispatcher.InvokeAsync(() =>
+            {
+                var prompt = System.Windows.Application.Current.Windows.OfType<PromptWindow>().Single();
+                try
+                {
+                    Equal(host, prompt.Owner);
+                    Equal(target.TabLabel, ((TextBlock)prompt.FindName("Message")).Text);
+                    var cancel = (Button)prompt.FindName("Cancel");
+                    var accept = (Button)prompt.FindName("Accept");
+                    Assert(cancel.IsDefault && cancel.IsCancel && !accept.IsDefault, "Deleting a note became the default action.");
+                    if (captureDirectory != null) CaptureMenuScene(captureDirectory, "delete-prompt.png", (FrameworkElement)prompt.Content);
+                    if (confirm) accept.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    else AccessKeyManager.ProcessKey(PresentationSource.FromVisual(prompt), "\u001b", false);
+                    Assert(!prompt.IsVisible, "Confirm or Escape failed to dismiss the delete prompt.");
+                }
+                finally { if (prompt.IsVisible) prompt.Close(); }
+            }, DispatcherPriority.ApplicationIdle);
+            ((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)).Invoke();
+            response.Wait(TimeSpan.FromSeconds(3));
+            Assert(response.Task.IsCompleted, "The tab menu did not open a confirmation prompt.");
+            response.Task.GetAwaiter().GetResult();
+        }
+        finally { menu.IsOpen = false; }
     }
 
     private static bool PaperFrame(DependencyObject root) =>

@@ -28,6 +28,8 @@ Inside a note, **Ctrl+T** opens a new tab. **Ctrl+Tab** and **Ctrl+Shift+Tab** s
 
 Open the tabs button in the title bar and choose **Switch tab** to see the notes in this window. A check marks the current tab. The tab menu, right-click menus and toolbar popups share a paper surface and pine-green highlight.
 
+Starting with the **0.8.1 preview**, right-click a tab and choose **Delete this note**. Check the note name, then select **Delete this note** again to confirm. Even empty notes require confirmation. Press **Esc** or select **Cancel** to keep the note.
+
 ![The tab menu and its switcher, with a check beside the current note](docs/images/note-menus.png)
 
 ## AI-Assisted Development

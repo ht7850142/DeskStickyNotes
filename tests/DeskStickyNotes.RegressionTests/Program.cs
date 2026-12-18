@@ -75,6 +75,7 @@ internal static partial class Program
             ("Window names, compact layout, editor feedback, scrolling, settings layout, pin preference, and native stacking", WindowCollapseRestore),
             ("Locked files preserve saved data and pending edits for the next save", RetryBlockedSaves),
             ("Native tab menus merge and detach windows while retaining editors, undo, pinning and bounds", TabWindowActions),
+            ("Tab deletion confirms the right-clicked note, respects cancellation and persists only the chosen deletion", TabDeleteConfirmation),
             ("Detaching a note from a fully hidden group uses its saved bounds", DetachFromHiddenGroup),
             ("Tab order, selection, hidden notes, legacy notes and independent windows survive reload", SavedTabWorkspace),
             ("Narrow windows reveal the selected tab and pending text imports stay with their original editor", TabOverflowAndImport),

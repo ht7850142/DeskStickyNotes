@@ -138,9 +138,34 @@ internal static partial class Program
             "The detached tab is still grouped or directly covers the source.");
         session.App.CreateTab(third);
         var empty = session.Notes.Last();
-        empty.DeleteCommand.Execute(null);
+        DeleteFromTabMenu(detached, empty, confirm: true);
         Assert(!session.Notes.Contains(empty) && detached.ViewModel == third && third.ToModel().TabGroupId is null,
             "Deleting an empty tab closed the wrong note.");
+    }
+
+    private static void TabDeleteConfirmation()
+    {
+        var group = Guid.NewGuid();
+        using var session = new TabSession(
+            new NoteModel { Title = "Keep", TextContent = "Still here", TabGroupId = group, IsSelectedTab = true },
+            new NoteModel { Title = "Draft", TextContent = "Discard me", TabGroupId = group, TabIndex = 1 },
+            new NoteModel { TabGroupId = group, TabIndex = 2 });
+        var (first, draft, empty) = (session.Notes[0], session.Notes[1], session.Notes[2]);
+        var host = session.Windows[first.Id];
+        DeleteFromTabMenu(host, empty, confirm: false);
+        DeleteFromTabMenu(host, draft, confirm: false);
+        Equal(3, session.Notes.Count);
+        Equal("Discard me", session.Storage.LoadNotes().Single(note => note.Id == draft.Id).TextContent);
+
+        session.App.SelectTab(first);
+        DeleteFromTabMenu(host, draft, confirm: true);
+        Equal(empty, host.ViewModel);
+        Assert(!session.Windows.ContainsKey(draft.Id) && session.Notes.SequenceEqual(new[] { first, empty }),
+            "The right-clicked tab was not the only note removed.");
+        session.Reload();
+        Equal(2, session.Notes.Count);
+        Equal("Still here", session.Notes.Single(note => note.Id == first.Id).TextContent);
+        Equal(empty.Id, session.Windows[first.Id].ViewModel.Id);
     }
 
     private static void DetachFromHiddenGroup()

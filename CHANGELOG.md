@@ -4,6 +4,10 @@ All notable changes to DeskStickyNotes are documented here.
 
 The project follows practical semantic versioning while it is pre-1.0. Breaking behavior may still change between minor versions.
 
+## [0.8.1-preview.1] - 2026-12-15
+
+- Right-click a tab to delete that note. Both the Tabs and More menus ask for confirmation even for empty notes. The dialog shows the note name and puts focus on Cancel.
+
 ## [0.8.0] - 2026-12-12
 
 - Drag a note title onto another note to group them in tabs. Drag tabs to reorder them or move them out into independent windows. Press Ctrl+T to add a tab and Ctrl+Tab or Ctrl+Shift+Tab to switch. Reopening the app restores groups, tab order, and the selected note.
